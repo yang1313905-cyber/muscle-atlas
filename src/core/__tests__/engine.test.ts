@@ -394,4 +394,86 @@ describe('anatomical and biomechanics guards', () => {
       }
     }
   });
+
+  it('guards elbow_flexion exercises against omitting biceps_brachii and verifies pull-up pec_lower participation', () => {
+    const elbowFlexionExercises = EXERCISES.filter((ex) => ex.jointActionIds.includes('elbow_flexion'));
+    expect(elbowFlexionExercises.length).toBeGreaterThanOrEqual(16);
+    for (const ex of elbowFlexionExercises) {
+      expect(
+        ex.muscles.some((m) => m.muscleId === 'biceps_brachii'),
+        `Exercise "${ex.id}" declares elbow_flexion but omits biceps_brachii`,
+      ).toBe(true);
+    }
+
+    expect(getExerciseHeatmap('face_pull')?.muscleRoles.biceps_brachii).toBe('secondary');
+    expect(getExerciseHeatmap('pull_up')?.muscleRoles.pec_lower).toBe('secondary');
+    expect(getExerciseHeatmap('chin_up')?.muscleRoles.pec_lower).toBe('secondary');
+  });
+
+  it('separates isometric grip/hold resistance from dynamic concentric joint actions', () => {
+    const reverseCurl = getExerciseById('dumbbell_reverse_curl')!;
+    expect(reverseCurl.jointActionIds).toEqual(['elbow_flexion']);
+    expect(reverseCurl.resistedJointActionIds).toContain('wrist_flexion');
+    expect(reverseCurl.aliases).not.toContain('反手弯举');
+
+    for (const id of [
+      'bulgarian_split_squat',
+      'dumbbell_reverse_lunge',
+      'barbell_back_squat',
+      'goblet_squat',
+      'hack_squat',
+      'leg_press',
+    ] as const) {
+      expect(getExerciseById(id)?.jointActionIds).not.toContain('ankle_dorsiflexion');
+    }
+
+    for (const id of [
+      'wrist_roller',
+      'farmer_carry',
+      'dead_hang',
+      'romanian_deadlift',
+      'conventional_deadlift',
+      'sumo_deadlift',
+      'hanging_leg_raise',
+      'suitcase_carry',
+    ] as const) {
+      const ex = getExerciseById(id)!;
+      expect(ex.jointActionIds, `${id} should not treat fixed grip as dynamic finger_flexion`).not.toContain('finger_flexion');
+      expect(ex.resistedJointActionIds, `${id} should model fixed grip as resisted finger_extension`).toContain('finger_extension');
+    }
+
+    expect(getExerciseById('farmer_carry')?.resistedJointActionIds).toContain('scapular_depression');
+    expect(getExerciseById('sliding_leg_curl')?.jointActionIds).toEqual(['knee_flexion']);
+    expect(getExerciseById('sliding_leg_curl')?.resistedJointActionIds).toContain('hip_flexion');
+    expect(getExerciseById('copenhagen_plank')?.jointActionIds).toEqual([]);
+    expect(getExerciseById('copenhagen_plank')?.resistedJointActionIds).toContain('hip_abduction');
+    expect(getExerciseById('side_plank')?.jointActionIds).toEqual([]);
+    expect(getExerciseById('front_plank')?.jointActionIds).toEqual([]);
+  });
+
+  it('enforces audited anatomical mappings and removes unsupported stretch targets', () => {
+    const spinalFlexion = getAllJointActions().find(({ id }) => id === 'spinal_flexion')!;
+    const iliacus = spinalFlexion.sourceMuscles.find(({ nameZh }) => nameZh === '髂肌');
+    expect(iliacus).toBeDefined();
+    expect(iliacus?.mappedMuscleIds).toBeUndefined();
+
+    expect(jointMuscleIds('pelvic_posterior_tilt')).toEqual(
+      expect.arrayContaining(['gluteus_maximus', 'obliques', 'rectus_abdominis', 'biceps_femoris']),
+    );
+    expect(
+      getAllJointActions().find(({ id }) => id === 'wrist_extension')?.sourceMuscles.some(
+        ({ nameZh, mappedMuscleIds }) => nameZh === '小指伸肌' && mappedMuscleIds?.includes('forearm_extensors'),
+      ),
+    ).toBe(true);
+    expect(
+      getAllJointActions().find(({ id }) => id === 'ankle_dorsiflexion')?.sourceMuscles.some(
+        ({ nameZh }) => nameZh === '第三腓骨肌',
+      ),
+    ).toBe(true);
+
+    for (const stretchId of ['bench_lat_stretch', 'child_pose_lat_stretch'] as const) {
+      const stretch = STRETCHES.find(({ id }) => id === stretchId)!;
+      expect(stretch.secondaryMuscles).not.toContain('serratus_anterior');
+    }
+  });
 });

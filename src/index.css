@@ -665,65 +665,94 @@ button {
   opacity: 0.34;
 }
 
-/* Realistic mode translucent overlays (placed AFTER base schematic rules to guarantee clean cascade) */
+/* Realistic mode organic fiber-hugging overlays (placed AFTER base schematic rules to guarantee clean cascade) */
 .style-realistic-regions .muscle-region {
   fill: transparent;
   stroke: transparent;
-  stroke-width: 1.3;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
   stroke-opacity: 1;
 }
 
 .style-realistic-regions .muscle-region:hover,
 .style-realistic-regions .muscle-region.is-hovered {
-  fill: rgba(244, 63, 94, 0.26);
-  stroke: rgba(255, 241, 242, 0.92);
-  stroke-width: 1.55;
+  fill: rgba(244, 63, 94, 0.24);
+  stroke: rgba(225, 29, 72, 0.52);
+  stroke-width: 1;
   stroke-opacity: 1;
 }
 
 .style-realistic-regions .muscle-region.is-selected {
-  fill: rgba(225, 29, 72, 0.44);
-  stroke: #fff1f2;
-  stroke-width: 1.85;
+  fill: rgba(225, 29, 72, 0.42);
+  stroke: rgba(190, 18, 60, 0.62);
+  stroke-width: 1.05;
   stroke-opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.62));
+  filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.56));
+}
+
+/* Simple mode in realistic view: merge sibling sub-bundles organically without internal grid lines */
+.style-realistic-regions.mode-simple-group .muscle-region:hover,
+.style-realistic-regions.mode-simple-group .muscle-region.is-hovered {
+  fill: rgba(244, 63, 94, 0.22);
+  stroke: rgba(244, 63, 94, 0.24);
+  stroke-width: 0.6;
+  stroke-opacity: 0.85;
 }
 
 .style-realistic-regions.mode-simple-group .muscle-region.is-selected {
-  fill: rgba(225, 29, 72, 0.42);
-  stroke: rgba(255, 241, 242, 0.55);
-  stroke-width: 1;
-  stroke-opacity: 0.75;
+  fill: rgba(225, 29, 72, 0.4);
+  stroke: rgba(225, 29, 72, 0.26);
+  stroke-width: 0.65;
+  stroke-opacity: 0.85;
+  filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.54));
 }
 
 .style-realistic-regions .muscle-region.role-primary {
-  fill: rgba(225, 29, 72, 0.5);
-  stroke: #fff1f2;
-  stroke-width: 1.85;
+  fill: rgba(225, 29, 72, 0.46);
+  stroke: rgba(190, 18, 60, 0.68);
+  stroke-width: 1.05;
   stroke-opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.62));
+  filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.6));
 }
 
 .style-realistic-regions .muscle-region.role-secondary {
-  fill: rgba(245, 158, 11, 0.46);
-  stroke: #fef3c7;
-  stroke-width: 1.55;
+  fill: rgba(245, 158, 11, 0.45);
+  stroke: rgba(180, 83, 9, 0.65);
+  stroke-width: 1;
   stroke-opacity: 1;
-  filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.48));
+  filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.5));
 }
 
 .style-realistic-regions .muscle-region.role-stabilizer {
-  fill: rgba(14, 165, 233, 0.45);
-  stroke: #e0f2fe;
-  stroke-width: 1.45;
+  fill: rgba(14, 165, 233, 0.44);
+  stroke: rgba(3, 105, 161, 0.65);
+  stroke-width: 1;
   stroke-opacity: 1;
-  filter: drop-shadow(0 0 5px rgba(14, 165, 233, 0.45));
+  filter: drop-shadow(0 0 5px rgba(14, 165, 233, 0.48));
 }
 
 .style-realistic-regions .muscle-region.is-dimmed {
   fill: rgba(15, 23, 42, 0.14);
   stroke: transparent;
   opacity: 1;
+}
+
+[data-theme='dark'] .style-realistic-regions .muscle-region.is-selected,
+[data-theme='dark'] .style-realistic-regions .muscle-region.role-primary {
+  stroke: rgba(251, 113, 133, 0.62);
+}
+
+[data-theme='dark'] .style-realistic-regions.mode-simple-group .muscle-region.is-selected {
+  stroke: rgba(244, 63, 94, 0.28);
+}
+
+[data-theme='dark'] .style-realistic-regions .muscle-region.role-secondary {
+  stroke: rgba(252, 211, 77, 0.6);
+}
+
+[data-theme='dark'] .style-realistic-regions .muscle-region.role-stabilizer {
+  stroke: rgba(56, 189, 248, 0.6);
 }
 
 .svg-floating-tooltip {
@@ -1371,6 +1400,47 @@ a:focus-visible,
 }
 
 /* Joint Anatomy Cards */
+.joint-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 11px;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.joint-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.joint-legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.joint-legend-swatch.is-current {
+  background: var(--accent-primary-soft);
+  border: 1.5px solid var(--accent-primary);
+}
+
+.joint-legend-swatch.is-linked {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+}
+
+.joint-legend-swatch.is-reference {
+  background: transparent;
+  border: 1.5px dashed var(--text-muted);
+}
+
 .joint-card {
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface-elevated);
@@ -1401,19 +1471,75 @@ a:focus-visible,
 }
 
 .joint-muscle-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 12px;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 7px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .joint-muscle-tag.is-current {
   background: var(--accent-primary-soft);
   border-color: var(--accent-primary-border);
   color: var(--accent-primary);
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.joint-current-pill {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #be123c;
+  color: #ffffff;
+  line-height: 1.6;
+}
+
+button.joint-muscle-tag.is-linked {
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+button.joint-muscle-tag.is-linked:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+}
+
+.joint-muscle-tag.is-reference {
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.stretch-rel-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.stretch-rel-badge.is-primary {
+  background: var(--accent-emerald-soft);
+  color: #047857;
+  border: 1px solid color-mix(in srgb, var(--accent-emerald) 38%, transparent);
+}
+
+[data-theme='dark'] .stretch-rel-badge.is-primary {
+  color: #34d399;
+}
+
+.stretch-rel-badge.is-secondary {
+  background: var(--bg-surface-soft);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
 }
 
 .errata-note {

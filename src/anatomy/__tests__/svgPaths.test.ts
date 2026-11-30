@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ANATOMY_REGIONS, ANATOMY_VIEWBOX, BODY_SILHOUETTE_PATH, mirrorSvgPathX } from '../svgPaths';
+import { REALISTIC_ANATOMY_REGIONS } from '../realisticSvgPaths';
 import { getDetailedMuscles, getSimpleGroups } from '../../core/engine';
 import type { BodyView, DetailedMuscleId, SimpleGroupId } from '../../core/types';
 
@@ -60,8 +61,11 @@ const ALL_DETAILED_MUSCLES: DetailedMuscleId[] = [
   'tibialis_anterior',
 ];
 
-describe('SVG Anatomy Map Integrity', () => {
-  const allRegions = [...ANATOMY_REGIONS.front, ...ANATOMY_REGIONS.back];
+describe.each([
+  ['Schematic SVG Map', ANATOMY_REGIONS],
+  ['Realistic Organic SVG Map', REALISTIC_ANATOMY_REGIONS],
+])('%s Integrity', (_label, regionMap) => {
+  const allRegions = [...regionMap.front, ...regionMap.back];
 
   it('covers every single one of the 37 detailed muscles and 14 simple groups on the SVG map', () => {
     const presentMuscles = new Set(allRegions.map((r) => r.muscleId));
@@ -75,26 +79,19 @@ describe('SVG Anatomy Map Integrity', () => {
     }
   });
 
-  it('has unique region IDs and valid symmetric pairs within the viewBox bounds', () => {
+  it('has unique closed region IDs and valid symmetric pairs within the viewBox bounds', () => {
     const ids = new Set<string>();
     for (const r of allRegions) {
       expect(ids.has(r.id), `Duplicate SVG region id: ${r.id}`).toBe(false);
       ids.add(r.id);
       expect(r.d.length).toBeGreaterThan(10);
+      expect(r.d.trim().startsWith('M '), `Path not starting with M: ${r.id}`).toBe(true);
+      expect(r.d.trim().endsWith('Z'), `Path not closed with Z: ${r.id}`).toBe(true);
       expect(r.anchor.x).toBeGreaterThan(0);
       expect(r.anchor.x).toBeLessThan(ANATOMY_VIEWBOX.width);
       expect(r.anchor.y).toBeGreaterThan(0);
       expect(r.anchor.y).toBeLessThan(ANATOMY_VIEWBOX.height);
     }
-  });
-
-  it('mirrors SVG paths accurately around x=180', () => {
-    expect(mirrorSvgPathX('M 150 100 L 170 200 Z', 180)).toBe('M 210 100 L 190 200 Z');
-  });
-
-  it('uses a single closed outer silhouette path', () => {
-    expect(BODY_SILHOUETTE_PATH.startsWith('M ')).toBe(true);
-    expect(BODY_SILHOUETTE_PATH.endsWith(' Z')).toBe(true);
   });
 
   it('keeps DetailedMuscle.views and SimpleMuscleGroup.views 100% synced with actual SVG paths', () => {
@@ -120,5 +117,34 @@ describe('SVG Anatomy Map Integrity', () => {
       const declared = [...g.views].sort();
       expect(declared, `SimpleMuscleGroup "${g.id}" views mismatch SVG`).toEqual(expected);
     }
+  });
+});
+
+describe('SVG Anatomy Helpers & Separation', () => {
+  it('mirrors SVG paths accurately around x=180', () => {
+    expect(mirrorSvgPathX('M 150 100 L 170 200 Z', 180)).toBe('M 210 100 L 190 200 Z');
+  });
+
+  it('uses a single closed outer silhouette path', () => {
+    expect(BODY_SILHOUETTE_PATH.startsWith('M ')).toBe(true);
+    expect(BODY_SILHOUETTE_PATH.endsWith(' Z')).toBe(true);
+  });
+
+  it('uses genuinely distinct organic paths for realistic mode vs schematic mode', () => {
+    const schematicByKey = new Map(
+      [...ANATOMY_REGIONS.front, ...ANATOMY_REGIONS.back].map((r) => [
+        `${r.view}:${r.muscleId}:${r.side}`,
+        r.d,
+      ]),
+    );
+    const realisticAll = [...REALISTIC_ANATOMY_REGIONS.front, ...REALISTIC_ANATOMY_REGIONS.back];
+    let distinctCount = 0;
+    for (const r of realisticAll) {
+      const key = `${r.view}:${r.muscleId}:${r.side}`;
+      const schematicD = schematicByKey.get(key);
+      expect(schematicD, `Missing matching schematic key for ${key}`).toBeDefined();
+      if (r.d !== schematicD) distinctCount += 1;
+    }
+    expect(distinctCount).toBe(realisticAll.length);
   });
 });

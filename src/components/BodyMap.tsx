@@ -11,6 +11,7 @@ import {
   BODY_SILHOUETTE_PATH,
   type AnatomyPathRegion,
 } from '../anatomy/svgPaths';
+import { REALISTIC_ANATOMY_REGIONS } from '../anatomy/realisticSvgPaths';
 import type {
   BodyView,
   DetailMode,
@@ -78,7 +79,8 @@ export function BodyMap({
     [detailedMuscles],
   );
 
-  const regions = ANATOMY_REGIONS[view];
+  const isRealistic = visualStyle === 'realistic';
+  const regions = isRealistic ? REALISTIC_ANATOMY_REGIONS[view] : ANATOMY_REGIONS[view];
   const landmarks = ANATOMY_LANDMARKS[view];
   const zoom = ZOOM_STEPS[zoomIdx];
 
@@ -96,7 +98,7 @@ export function BodyMap({
     const g = groupMap.get(r.groupId);
     if (heatmap) {
       const role = heatmap.muscleRoles[r.muscleId];
-      const roleText = role ? roleLabelZh(role) : '未参与';
+      const roleText = role ? roleLabelZh(role) : '未标注参与';
       return `${m?.nameZh ?? r.muscleId}（${roleText}）`;
     }
     if (mode === 'simple') {
@@ -131,7 +133,7 @@ export function BodyMap({
       const role = heatmap.muscleRoles[m.id];
       return {
         title: m.nameZh,
-        sub: role ? roleLabelZh(role) : '未参与该动作',
+        sub: role ? roleLabelZh(role) : '当前动作未标注',
       };
     }
     if (mode === 'simple') {
@@ -177,8 +179,6 @@ export function BodyMap({
   const scrollToDetail = () => {
     document.getElementById('muscle-detail-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-
-  const isRealistic = visualStyle === 'realistic';
 
   return (
     <section className="anatomy-card" aria-label="交互式人体肌肉结构图">

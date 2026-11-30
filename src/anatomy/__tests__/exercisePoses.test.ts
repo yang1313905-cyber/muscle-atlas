@@ -50,4 +50,13 @@ describe('Exercise Capsule-Figure Pose Engine', () => {
       }
     }
   });
+
+  it('uses dedicated scenes and accurate phase terminology for chest-supported row, seated march, reverse curl, and external rotation', () => {
+    expect(EXERCISE_POSE_MAP.chest_supported_high_row.scene).toBe('chest_supported_row');
+    expect(EXERCISE_POSE_MAP.seated_psoas_march.scene).toBe('seated_psoas_march');
+    expect(EXERCISE_POSE_MAP.dumbbell_reverse_curl.phases[1]).toContain('正握');
+    expect(EXERCISE_POSE_MAP.dumbbell_reverse_curl.phases[1]).not.toContain('反握');
+    expect(EXERCISE_POSE_MAP.cable_external_rotation.phases[0]).toContain('内旋');
+    expect(EXERCISE_POSE_MAP.cable_external_rotation.phases[0]).not.toContain('内收');
+  });
 });

@@ -383,6 +383,21 @@ export function MuscleDetailPanel({
               <span>共 {result.jointActions.length} 项关联关节活动</span>
             </div>
 
+            <div className="joint-legend-bar" aria-label="关节参与肌标签图例">
+              <span className="joint-legend-item">
+                <i className="joint-legend-swatch is-current" />
+                红标 = 当前查看部位
+              </span>
+              <span className="joint-legend-item">
+                <i className="joint-legend-swatch is-linked" />
+                实线标签 = 同属该关节活动的其他参与肌（点击可切换视角并清除热力图）
+              </span>
+              <span className="joint-legend-item">
+                <i className="joint-legend-swatch is-reference" />
+                虚线标签 = 深层/未单列解剖肌或原表间接联动注记
+              </span>
+            </div>
+
             {result.jointActions.length === 0 ? (
               <div className="empty-state">暂无记录的关节活动数据。</div>
             ) : (
@@ -399,16 +414,59 @@ export function MuscleDetailPanel({
 
                   <div className="joint-muscles-wrap">
                     {ja.sourceMuscles.map((sm, idx) => {
-                      const hitsCurrent = (sm.mappedMuscleIds ?? []).some((id) =>
-                        includedIdSet.has(id),
-                      );
+                      const mappedIds = sm.mappedMuscleIds ?? [];
+                      const hitsCurrent = mappedIds.some((id) => includedIdSet.has(id));
+                      const labelText = `${sm.nameZh}${sm.qualifier ? `（${sm.qualifier}）` : ''}`;
+
+                      if (hitsCurrent) {
+                        return (
+                          <span
+                            key={`${ja.id}_${sm.nameZh}_${idx}`}
+                            className="joint-muscle-tag is-current"
+                            title="当前正在查看的肌群"
+                          >
+                            {labelText}
+                            <em className="joint-current-pill">当前</em>
+                          </span>
+                        );
+                      }
+
+                      if (mappedIds.length > 0) {
+                        const firstMuscle = getDetailedMuscleById(mappedIds[0]);
+                        const sameGroup = mappedIds.every(
+                          (id) => getDetailedMuscleById(id).groupId === firstMuscle.groupId,
+                        );
+                        const jumpToMacroGroup = mappedIds.length > 1 && sameGroup;
+                        const destLabel = jumpToMacroGroup
+                          ? `${getSimpleGroupById(firstMuscle.groupId).nameZh}（精简大部位）`
+                          : `${firstMuscle.nameZh}（专业细分）`;
+
+                        return (
+                          <button
+                            key={`${ja.id}_${sm.nameZh}_${idx}`}
+                            type="button"
+                            className="joint-muscle-tag is-linked"
+                            onClick={() => {
+                              if (jumpToMacroGroup) {
+                                onJumpToSimpleGroup(firstMuscle.groupId);
+                              } else {
+                                onDrillDownMuscle(firstMuscle.id);
+                              }
+                            }}
+                            title={`同属该关节活动的参与肌，点击切换到「${destLabel}」`}
+                          >
+                            {labelText}
+                          </button>
+                        );
+                      }
+
                       return (
                         <span
                           key={`${ja.id}_${sm.nameZh}_${idx}`}
-                          className={`joint-muscle-tag ${hitsCurrent ? 'is-current' : ''}`}
+                          className="joint-muscle-tag is-reference"
+                          title="原表记录的深层/细小解剖肌或间接联动注记（图谱未单列交互选区）"
                         >
-                          {sm.nameZh}
-                          {sm.qualifier ? `（${sm.qualifier}）` : ''}
+                          {labelText}
                         </span>
                       );
                     })}
@@ -428,59 +486,69 @@ export function MuscleDetailPanel({
                 <HeartPulse size={17} color="var(--accent-emerald)" />
                 推荐练后拉伸动作
               </h3>
-              <span>已整合《拉伸合集》并补齐下肢/核心缺口</span>
+              <span>已整合《拉伸合集》并区分主拉与辅拉关系</span>
             </div>
 
             {result.stretches.length === 0 ? (
-              <div className="empty-state">该部位暂无对应拉伸动作。</div>
+              <div className="empty-state">
+                该细分肌束暂无独立的标准静态拉伸条目，可切回所属大部位查看整体放松方案。
+              </div>
             ) : (
-              result.stretches.map((st) => (
-                <article key={st.id} className="stretch-card">
-                  <div className="exercise-card-top">
-                    <h4 className="exercise-name">{st.nameZh}</h4>
-                    <span className="meta-pill">
-                      {st.source === 'pdf_stretching_collection' ? '原拉伸合集' : 'P1 补全'}
-                    </span>
-                  </div>
+              result.stretches.map((st) => {
+                const isPrimaryStretch = st.targetMuscles.some((id) => includedIdSet.has(id));
+                return (
+                  <article key={st.id} className="stretch-card">
+                    <div className="exercise-card-top">
+                      <h4 className="exercise-name">{st.nameZh}</h4>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <span className={`stretch-rel-badge ${isPrimaryStretch ? 'is-primary' : 'is-secondary'}`}>
+                          {isPrimaryStretch ? '主拉目标' : '兼顾辅拉'}
+                        </span>
+                        <span className="meta-pill">
+                          {st.source === 'pdf_stretching_collection' ? '原拉伸合集' : 'P1 补全'}
+                        </span>
+                      </div>
+                    </div>
 
-                  <div className="exercise-expanded" style={{ borderTop: 'none', paddingTop: 8, marginTop: 4 }}>
-                    <div>
-                      <strong>起始姿势：</strong>
-                      <span style={{ color: 'var(--text-secondary)' }}>{st.setup}</span>
+                    <div className="exercise-expanded" style={{ borderTop: 'none', paddingTop: 8, marginTop: 4 }}>
+                      <div>
+                        <strong>起始姿势：</strong>
+                        <span style={{ color: 'var(--text-secondary)' }}>{st.setup}</span>
+                      </div>
+                      <div>
+                        <strong>拉伸要点：</strong>
+                        <span style={{ color: 'var(--text-secondary)' }}>{st.execution}</span>
+                      </div>
+                      <div>
+                        <strong>益处：</strong>
+                        <span style={{ color: 'var(--text-secondary)' }}>{st.benefit}</span>
+                      </div>
+                      <div className="pitfall-line">
+                        <AlertTriangle
+                          size={13}
+                          style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }}
+                        />
+                        警示：{st.caution}
+                      </div>
                     </div>
-                    <div>
-                      <strong>拉伸要点：</strong>
-                      <span style={{ color: 'var(--text-secondary)' }}>{st.execution}</span>
-                    </div>
-                    <div>
-                      <strong>益处：</strong>
-                      <span style={{ color: 'var(--text-secondary)' }}>{st.benefit}</span>
-                    </div>
-                    <div className="pitfall-line">
-                      <AlertTriangle
-                        size={13}
-                        style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }}
-                      />
-                      警示：{st.caution}
-                    </div>
-                  </div>
 
-                  <div className="stretch-dosage-grid">
-                    <div className="dosage-cell">
-                      <strong>初级</strong>
-                      <span>{st.dosage.beginner}</span>
+                    <div className="stretch-dosage-grid">
+                      <div className="dosage-cell">
+                        <strong>初级</strong>
+                        <span>{st.dosage.beginner}</span>
+                      </div>
+                      <div className="dosage-cell">
+                        <strong>中级</strong>
+                        <span>{st.dosage.intermediate}</span>
+                      </div>
+                      <div className="dosage-cell">
+                        <strong>高级</strong>
+                        <span>{st.dosage.advanced}</span>
+                      </div>
                     </div>
-                    <div className="dosage-cell">
-                      <strong>中级</strong>
-                      <span>{st.dosage.intermediate}</span>
-                    </div>
-                    <div className="dosage-cell">
-                      <strong>高级</strong>
-                      <span>{st.dosage.advanced}</span>
-                    </div>
-                  </div>
-                </article>
-              ))
+                  </article>
+                );
+              })
             )}
           </div>
         )}

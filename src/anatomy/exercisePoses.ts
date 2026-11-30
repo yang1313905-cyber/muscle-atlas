@@ -33,6 +33,7 @@ export type PoseSceneId =
   | 'dead_hang'
   | 'lat_pulldown'
   | 'seated_row'
+  | 'chest_supported_row'
   | 'bent_row'
   | 'one_arm_row'
   | 'straight_arm_pulldown'
@@ -72,6 +73,7 @@ export type PoseSceneId =
   | 'standing_cable_adduction'
   | 'copenhagen_plank'
   | 'hip_flexor_march'
+  | 'seated_psoas_march'
   | 'cable_kickback'
   | 'standing_calf_raise'
   | 'seated_calf_raise'
@@ -276,17 +278,17 @@ export const EXERCISE_POSE_MAP: Record<string, ExercisePoseConfig> = {
   reverse_pec_deck: { scene: 'reverse_pec_deck', prop: 'machine', viewTag: '俯视示意', phases: ['控制还原', '后拉收缩'], idleT: 0.68 },
   dumbbell_reverse_fly: { scene: 'bent_reverse_fly', prop: 'dumbbell', viewTag: '俯视示意', phases: ['控制回落', '水平外展'], idleT: 0.68 },
   face_pull: { scene: 'face_pull', prop: 'cable', viewTag: '侧视示意', phases: ['伸臂还原', '高肘拉面'], idleT: 0.68 },
-  cable_external_rotation: { scene: 'cable_external_rotation', prop: 'cable', viewTag: '俯视示意', phases: ['缓慢内收', '向外旋开'], idleT: 0.65 },
+  cable_external_rotation: { scene: 'cable_external_rotation', prop: 'cable', viewTag: '俯视示意', phases: ['控制内旋回位', '向外旋开'], idleT: 0.65 },
   side_lying_external_rotation: { scene: 'side_lying_external_rotation', prop: 'dumbbell', viewTag: '正视示意', phases: ['控制下放', '向上外旋'], idleT: 0.68 },
 
   // Back & Traps
-  pull_up: { scene: 'pull_up', prop: 'bodyweight', viewTag: '正视示意', phases: ['控制下放', '拉起过杠'], idleT: 0.65 },
+  pull_up: { scene: 'pull_up', prop: 'bodyweight', viewTag: '正视示意', phases: ['控制下放', '正握拉起'], idleT: 0.65 },
   chin_up: { scene: 'pull_up', prop: 'bodyweight', viewTag: '正视示意', phases: ['控制下放', '反握拉起'], idleT: 0.65 },
   lat_pulldown: { scene: 'lat_pulldown', prop: 'cable', viewTag: '正视示意', phases: ['控制还原', '拉至上胸'], idleT: 0.68 },
   seated_cable_row: { scene: 'seated_row', prop: 'cable', viewTag: '侧视示意', phases: ['前伸还原', '后拉收背'], idleT: 0.68 },
   one_arm_dumbbell_row: { scene: 'one_arm_row', prop: 'dumbbell', viewTag: '侧视示意', phases: ['直臂下放', '拉向髋侧'], idleT: 0.68 },
   barbell_row: { scene: 'bent_row', prop: 'barbell', viewTag: '侧视示意', phases: ['控制下放', '拉向腹下'], idleT: 0.68 },
-  chest_supported_high_row: { scene: 'seated_row', prop: 'machine', viewTag: '侧视示意', phases: ['前伸还原', '高肘后收'], idleT: 0.68 },
+  chest_supported_high_row: { scene: 'chest_supported_row', prop: 'machine', viewTag: '侧视示意', phases: ['前伸还原', '胸托高肘拉'], idleT: 0.68 },
   straight_arm_pulldown: { scene: 'straight_arm_pulldown', prop: 'cable', viewTag: '侧视示意', phases: ['控制上抬', '直臂下压'], idleT: 0.68 },
   dumbbell_pullover: { scene: 'dumbbell_pullover', prop: 'dumbbell', viewTag: '侧视示意', phases: ['过头拉长', '画弧拉回'], idleT: 0.42 },
   dumbbell_shrug: { scene: 'shrug', prop: 'dumbbell', viewTag: '正视示意', phases: ['肩部下沉', '向上耸肩'], idleT: 0.72 },
@@ -296,14 +298,14 @@ export const EXERCISE_POSE_MAP: Record<string, ExercisePoseConfig> = {
   scapular_pull_up: { scene: 'scapular_pull_up', prop: 'bodyweight', viewTag: '正视示意', phases: ['肩胛放松', '沉肩上提'], idleT: 0.7 },
 
   // Biceps, Triceps & Forearms
-  dumbbell_curl: { scene: 'standing_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['控制下放', '屈肘弯举'], idleT: 0.68 },
-  barbell_curl: { scene: 'standing_curl', prop: 'barbell', viewTag: '侧视示意', phases: ['控制下放', '屈肘弯举'], idleT: 0.68 },
-  incline_dumbbell_curl: { scene: 'incline_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['后伸拉长', '屈肘弯举'], idleT: 0.65 },
+  dumbbell_curl: { scene: 'standing_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['控制下放', '旋后弯举'], idleT: 0.68 },
+  barbell_curl: { scene: 'standing_curl', prop: 'barbell', viewTag: '侧视示意', phases: ['控制下放', '保持旋后握弯举'], idleT: 0.68 },
+  incline_dumbbell_curl: { scene: 'incline_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['后伸拉长', '保持旋后弯举'], idleT: 0.65 },
   preacher_curl: { scene: 'preacher_curl', prop: 'barbell', viewTag: '侧视示意', phases: ['控制下放', '贴垫弯举'], idleT: 0.65 },
-  cable_curl: { scene: 'standing_curl', prop: 'cable', viewTag: '侧视示意', phases: ['控制回放', '绳索弯举'], idleT: 0.68 },
-  band_curl: { scene: 'standing_curl', prop: 'band', viewTag: '侧视示意', phases: ['控制回放', '屈肘拉起'], idleT: 0.68 },
-  dumbbell_hammer_curl: { scene: 'standing_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['控制下放', '锤式弯举'], idleT: 0.68 },
-  dumbbell_reverse_curl: { scene: 'standing_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['控制下放', '反握弯举'], idleT: 0.68 },
+  cable_curl: { scene: 'standing_curl', prop: 'cable', viewTag: '侧视示意', phases: ['控制回放', '保持反握弯举'], idleT: 0.68 },
+  band_curl: { scene: 'standing_curl', prop: 'band', viewTag: '侧视示意', phases: ['控制回放', '保持旋后握拉起'], idleT: 0.68 },
+  dumbbell_hammer_curl: { scene: 'standing_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['控制下放', '中立锤式弯举'], idleT: 0.68 },
+  dumbbell_reverse_curl: { scene: 'standing_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['控制下放', '正握旋前弯举'], idleT: 0.68 },
   cable_triceps_pushdown: { scene: 'triceps_pushdown', prop: 'cable', viewTag: '侧视示意', phases: ['控制屈肘', '下压伸直'], idleT: 0.7 },
   overhead_cable_triceps_extension: { scene: 'overhead_triceps', prop: 'cable', viewTag: '侧视示意', phases: ['屈肘拉长', '过头伸直'], idleT: 0.68 },
   close_grip_bench_press: { scene: 'bench_flat', prop: 'barbell', viewTag: '侧视示意', phases: ['夹肘下放', '推起伸肘'], idleT: 0.68 },
@@ -341,7 +343,7 @@ export const EXERCISE_POSE_MAP: Record<string, ExercisePoseConfig> = {
   standing_cable_hip_adduction: { scene: 'standing_cable_adduction', prop: 'cable', viewTag: '正视示意', phases: ['外展拉长', '向内夹过'], idleT: 0.7 },
   copenhagen_plank: { scene: 'copenhagen_plank', prop: 'bodyweight', viewTag: '正视示意', phases: ['内收托举', '等长稳定'], idleT: 0.5 },
   standing_band_hip_flexion: { scene: 'hip_flexor_march', prop: 'band', viewTag: '侧视示意', phases: ['控制落脚', '抗阻抬膝'], idleT: 0.72 },
-  seated_psoas_march: { scene: 'hip_flexor_march', prop: 'bodyweight', viewTag: '侧视示意', phases: ['控制落脚', '坐姿抬膝'], idleT: 0.72 },
+  seated_psoas_march: { scene: 'seated_psoas_march', prop: 'bodyweight', viewTag: '侧视示意', phases: ['控制落脚', '坐姿抬膝'], idleT: 0.72 },
   cable_glute_kickback: { scene: 'cable_kickback', prop: 'cable', viewTag: '侧视示意', phases: ['控制收回', '后蹬伸髋'], idleT: 0.72 },
   standing_calf_raise: { scene: 'standing_calf_raise', prop: 'machine', viewTag: '侧视示意', phases: ['脚跟下沉', '直膝踮起'], idleT: 0.72 },
   seated_calf_raise: { scene: 'seated_calf_raise', prop: 'machine', viewTag: '侧视示意', phases: ['脚跟下沉', '屈膝踮起'], idleT: 0.72 },
@@ -803,6 +805,33 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
         limb(94, 45, elbX, 56, 6.8),
         limb(elbX, 56, hx, 54, 6.2),
         handle(hx, 54),
+      ];
+    }
+
+    case 'chest_supported_row': {
+      const hx = lerp(42, 68, t);
+      const hy = lerp(52, 48, t);
+      const elbX = lerp(70, 118, t);
+      const elbY = lerp(50, 42, t);
+      return [
+        floor(),
+        // Machine column + chest pad in front of torso + seat
+        equipRect(16, 22, 8, 76, 3),
+        equipRect(74, 38, 9, 30, 3),
+        line(78, 68, 78, 98, 'equip', 2.4),
+        equipRect(84, 72, 30, 7, 3),
+        line(98, 79, 98, 98, 'equip', 2.4),
+        line(24, 48, hx, hy, 'cable', 1.8),
+        line(62, 26, 108, 26, 'arrow', 1.6),
+        arrowPath('M 103 23 L 109 26 L 103 29'),
+        limb(96, 70, 76, 86, 8),
+        limb(76, 86, 78, 96, 7),
+        limb(88, 42, 96, 70, 11),
+        glow(98, 44, lerp(4.6, 7.2, t), t),
+        head(84, 28, 7.5),
+        limb(88, 44, elbX, elbY, 6.8),
+        limb(elbX, elbY, hx, hy, 6.2),
+        handle(hx, hy),
       ];
     }
 
@@ -1310,7 +1339,7 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
     }
 
     case 'sliding_leg_curl': {
-      const hipY = lerp(72, 66, t);
+      const hipY = 68;
       const kneeX = lerp(118, 108, t);
       const kneeY = lerp(80, 64, t);
       const footX = lerp(148, 124, t);
@@ -1401,6 +1430,30 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
         glow(92, 60, lerp(4.2, 6.8, t), t),
         limb(84, 34, 84, 64, 10.5),
         head(84, 21, 7.5),
+      ];
+    }
+
+    case 'seated_psoas_march': {
+      const kneeY = lerp(69, 52, t);
+      const footY = lerp(95, 78, t);
+      return [
+        floor(),
+        equipRect(58, 70, 36, 7, 3),
+        line(66, 77, 66, 98, 'equip', 2.4),
+        line(88, 77, 88, 98, 'equip', 2.4),
+        line(122, 82, 122, 54, 'arrow', 1.6),
+        arrowPath('M 119 59 L 122 53 L 125 59'),
+        // Support leg resting on floor
+        limb(78, 69, 104, 71, 7.5, 'muted'),
+        limb(104, 71, 105, 95, 6.8, 'muted'),
+        // Active leg lifting knee off bench
+        limb(78, 67, 106, kneeY, 8.5),
+        limb(106, kneeY, 108, footY, 7),
+        glow(86, 62, lerp(4.4, 7, t), t),
+        // Upright seated torso + hands stabilizing bench
+        limb(74, 36, 76, 67, 10.5),
+        limb(75, 42, 74, 68, 5.8, 'muted'),
+        head(74, 23, 7.5),
       ];
     }
 
