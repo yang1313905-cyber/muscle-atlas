@@ -1,4 +1,53 @@
 :root,
+[data-theme='light'] {
+  --bg-canvas: #f5f4ef;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #faf9f5;
+  --bg-surface-soft: rgba(15, 23, 42, 0.035);
+  --bg-hover: rgba(15, 23, 42, 0.06);
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --accent-primary: #e11d48;
+  --accent-primary-hover: #be123c;
+  --accent-primary-soft: rgba(225, 29, 72, 0.09);
+  --accent-primary-border: rgba(225, 29, 72, 0.28);
+
+  --accent-secondary: #9a3412;
+  --accent-secondary-soft: rgba(217, 119, 6, 0.13);
+  --accent-secondary-border: rgba(154, 52, 18, 0.34);
+
+  --accent-stabilizer: #0369a1;
+  --accent-stabilizer-soft: rgba(2, 132, 199, 0.11);
+  --accent-stabilizer-border: rgba(3, 105, 161, 0.32);
+
+  --accent-emerald: #059669;
+  --accent-emerald-soft: rgba(5, 150, 105, 0.1);
+
+  --body-silhouette-fill: #edeae1;
+  --body-silhouette-stroke: #94a3b8;
+  --body-landmark-stroke: rgba(51, 65, 85, 0.32);
+  --muscle-idle-fill: #b4ada0;
+  --muscle-idle-stroke: #f5f4ef;
+  --muscle-hover-fill: #fda4af;
+  --muscle-hover-stroke: #9f1239;
+  --muscle-selected-fill: #e11d48;
+  --muscle-selected-stroke: #fff1f2;
+  --muscle-secondary-fill: #f59e0b;
+  --muscle-secondary-stroke: #fffbeb;
+  --muscle-stabilizer-fill: #0ea5e9;
+  --muscle-stabilizer-stroke: #f0f9ff;
+
+  --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.06);
+  --shadow-float: 0 10px 26px rgba(15, 23, 42, 0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+}
+
 [data-theme='dark'] {
   --bg-canvas: #0a0e16;
   --bg-surface: #121826;
@@ -45,55 +94,6 @@
 
   --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.36);
   --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.48);
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-}
-
-[data-theme='light'] {
-  --bg-canvas: #f5f4ef;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #faf9f5;
-  --bg-surface-soft: rgba(15, 23, 42, 0.035);
-  --bg-hover: rgba(15, 23, 42, 0.06);
-  --border-subtle: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.18);
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-
-  --accent-primary: #e11d48;
-  --accent-primary-hover: #be123c;
-  --accent-primary-soft: rgba(225, 29, 72, 0.09);
-  --accent-primary-border: rgba(225, 29, 72, 0.28);
-
-  --accent-secondary: #9a3412;
-  --accent-secondary-soft: rgba(217, 119, 6, 0.13);
-  --accent-secondary-border: rgba(154, 52, 18, 0.34);
-
-  --accent-stabilizer: #0369a1;
-  --accent-stabilizer-soft: rgba(2, 132, 199, 0.11);
-  --accent-stabilizer-border: rgba(3, 105, 161, 0.32);
-
-  --accent-emerald: #059669;
-  --accent-emerald-soft: rgba(5, 150, 105, 0.1);
-
-  --body-silhouette-fill: #edeae1;
-  --body-silhouette-stroke: #94a3b8;
-  --body-landmark-stroke: rgba(51, 65, 85, 0.32);
-  --muscle-idle-fill: #b4ada0;
-  --muscle-idle-stroke: #f5f4ef;
-  --muscle-hover-fill: #fda4af;
-  --muscle-hover-stroke: #9f1239;
-  --muscle-selected-fill: #e11d48;
-  --muscle-selected-stroke: #fff1f2;
-  --muscle-secondary-fill: #f59e0b;
-  --muscle-secondary-stroke: #fffbeb;
-  --muscle-stabilizer-fill: #0ea5e9;
-  --muscle-stabilizer-stroke: #f0f9ff;
-
-  --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.06);
-  --shadow-float: 0 10px 26px rgba(15, 23, 42, 0.12);
 }
 
 *,
@@ -421,13 +421,45 @@ button {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   transition: all 0.16s ease;
 }
 
 .view-tab-btn.active {
   background: var(--bg-surface-elevated);
   color: var(--text-primary);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.visual-style-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+}
+
+.visual-style-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.visual-style-tabs .view-tab-btn {
+  padding: 4px 11px;
+  font-size: 12px;
+}
+
+.visual-style-tabs .view-tab-btn.active {
+  background: var(--accent-primary);
+  color: #ffffff;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent-primary) 30%, transparent);
 }
 
 .zoom-group {
@@ -522,11 +554,59 @@ button {
   place-items: center;
 }
 
+.svg-viewport.is-realistic-stage {
+  background: radial-gradient(
+      ellipse at 50% 42%,
+      color-mix(in srgb, var(--bg-surface) 92%, transparent),
+      color-mix(in srgb, var(--bg-surface-elevated) 96%, var(--bg-canvas)) 76%
+    );
+}
+
+.anatomy-stage-box {
+  position: relative;
+  flex-shrink: 0;
+  transition: width 0.2s ease, height 0.2s ease;
+}
+
+.realistic-body-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  transition: filter 0.22s ease, opacity 0.22s ease;
+}
+
+.realistic-body-picture.is-heatmap-muted {
+  filter: saturate(0.45) contrast(0.95) brightness(0.94);
+}
+
+[data-theme='dark'] .realistic-body-picture.is-heatmap-muted {
+  filter: saturate(0.42) brightness(0.78);
+}
+
+.realistic-body-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.14));
+}
+
+[data-theme='dark'] .realistic-body-img {
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
+}
+
 .anatomy-svg {
   display: block;
   transition: width 0.2s ease, height 0.2s ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.anatomy-svg.is-realistic-overlay {
+  position: relative;
+  z-index: 2;
 }
 
 .muscle-region {
@@ -583,6 +663,67 @@ button {
 
 .muscle-region.is-dimmed {
   opacity: 0.34;
+}
+
+/* Realistic mode translucent overlays (placed AFTER base schematic rules to guarantee clean cascade) */
+.style-realistic-regions .muscle-region {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.3;
+  stroke-opacity: 1;
+}
+
+.style-realistic-regions .muscle-region:hover,
+.style-realistic-regions .muscle-region.is-hovered {
+  fill: rgba(244, 63, 94, 0.26);
+  stroke: rgba(255, 241, 242, 0.92);
+  stroke-width: 1.55;
+  stroke-opacity: 1;
+}
+
+.style-realistic-regions .muscle-region.is-selected {
+  fill: rgba(225, 29, 72, 0.44);
+  stroke: #fff1f2;
+  stroke-width: 1.85;
+  stroke-opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.62));
+}
+
+.style-realistic-regions.mode-simple-group .muscle-region.is-selected {
+  fill: rgba(225, 29, 72, 0.42);
+  stroke: rgba(255, 241, 242, 0.55);
+  stroke-width: 1;
+  stroke-opacity: 0.75;
+}
+
+.style-realistic-regions .muscle-region.role-primary {
+  fill: rgba(225, 29, 72, 0.5);
+  stroke: #fff1f2;
+  stroke-width: 1.85;
+  stroke-opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.62));
+}
+
+.style-realistic-regions .muscle-region.role-secondary {
+  fill: rgba(245, 158, 11, 0.46);
+  stroke: #fef3c7;
+  stroke-width: 1.55;
+  stroke-opacity: 1;
+  filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.48));
+}
+
+.style-realistic-regions .muscle-region.role-stabilizer {
+  fill: rgba(14, 165, 233, 0.45);
+  stroke: #e0f2fe;
+  stroke-width: 1.45;
+  stroke-opacity: 1;
+  filter: drop-shadow(0 0 5px rgba(14, 165, 233, 0.45));
+}
+
+.style-realistic-regions .muscle-region.is-dimmed {
+  fill: rgba(15, 23, 42, 0.14);
+  stroke: transparent;
+  opacity: 1;
 }
 
 .svg-floating-tooltip {
@@ -1436,6 +1577,19 @@ a:focus-visible,
   .zoom-btn {
     padding: 6px 8px;
     min-height: 34px;
+  }
+
+  .visual-style-bar {
+    padding: 5px 8px;
+  }
+
+  .visual-style-label {
+    font-size: 11.5px;
+  }
+
+  .visual-style-tabs .view-tab-btn {
+    padding: 5px 10px;
+    min-height: 32px;
   }
 
   .svg-viewport {

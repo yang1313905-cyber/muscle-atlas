@@ -22,7 +22,7 @@ import { BodyMap } from './components/BodyMap';
 import { MuscleDetailPanel } from './components/MuscleDetailPanel';
 
 export function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [mode, setMode] = useState<DetailMode>('simple');
   const [view, setView] = useState<BodyView>('front');
   const [selection, setSelection] = useState<SelectionTarget>({ mode: 'simple', id: 'chest' });

@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, Flame, RotateCw, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowDown, Eye, Flame, LayoutGrid, RotateCw, ZoomIn, ZoomOut } from 'lucide-react';
+import frontAvif from '../assets/anatomy/anatomy-front.avif';
+import frontPng from '../assets/anatomy/anatomy-front.png';
+import backAvif from '../assets/anatomy/anatomy-back.avif';
+import backPng from '../assets/anatomy/anatomy-back.png';
 import {
   ANATOMY_LANDMARKS,
   ANATOMY_REGIONS,
@@ -35,6 +39,8 @@ interface BodyMapProps {
 
 const ZOOM_STEPS = [1, 1.35, 1.75] as const;
 
+type AnatomyVisualStyle = 'realistic' | 'schematic';
+
 export function BodyMap({
   mode,
   view,
@@ -47,6 +53,7 @@ export function BodyMap({
   onSelectSimple,
   onSelectDetailed,
 }: BodyMapProps) {
+  const [visualStyle, setVisualStyle] = useState<AnatomyVisualStyle>('realistic');
   const [zoomIdx, setZoomIdx] = useState(0);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
@@ -171,6 +178,8 @@ export function BodyMap({
     document.getElementById('muscle-detail-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const isRealistic = visualStyle === 'realistic';
+
   return (
     <section className="anatomy-card" aria-label="交互式人体肌肉结构图">
       <div className="stage-toolbar">
@@ -229,6 +238,33 @@ export function BodyMap({
         </div>
       </div>
 
+      {/* Visual Style Switch: Realistic Anatomical Muscle Texture vs Schematic Vector Map */}
+      <div className="visual-style-bar">
+        <span className="visual-style-label">肌肉可视化模式</span>
+        <div className="view-tabs visual-style-tabs" role="tablist" aria-label="肌肉图谱渲染风格">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isRealistic}
+            className={`view-tab-btn ${isRealistic ? 'active' : ''}`}
+            onClick={() => setVisualStyle('realistic')}
+          >
+            <Eye size={13} />
+            <span>真实肌理</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isRealistic}
+            className={`view-tab-btn ${!isRealistic ? 'active' : ''}`}
+            onClick={() => setVisualStyle('schematic')}
+          >
+            <LayoutGrid size={13} />
+            <span>简约图谱</span>
+          </button>
+        </div>
+      </div>
+
       {heatmap && heatmapBreakdown && (
         <div className="heatmap-banner" role="region" aria-label={`热力图激活详情：${heatmap.exercise.nameZh}`}>
           <div className="heatmap-banner-top">
@@ -265,89 +301,116 @@ export function BodyMap({
         </div>
       )}
 
-      <div className="svg-viewport">
-        <svg
-          className="anatomy-svg"
-          width={svgWidth}
-          height={svgHeight}
-          viewBox={`0 0 ${ANATOMY_VIEWBOX.width} ${ANATOMY_VIEWBOX.height}`}
-          role="group"
-          aria-label={`人体${view === 'front' ? '正面' : '背面'}肌肉解剖交互图`}
+      <div className={`svg-viewport ${isRealistic ? 'is-realistic-stage' : ''}`}>
+        <div
+          className="anatomy-stage-box"
+          style={{ width: svgWidth, height: svgHeight }}
         >
-          {/* Base human athletic silhouette (single seamless closed path) */}
-          <g aria-hidden="true">
-            <path
-              d={BODY_SILHOUETTE_PATH}
-              fill="var(--body-silhouette-fill)"
-              stroke="var(--body-silhouette-stroke)"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-          </g>
+          {isRealistic && (
+            <picture className={`realistic-body-picture ${heatmap ? 'is-heatmap-muted' : ''}`}>
+              <source srcSet={view === 'front' ? frontAvif : backAvif} type="image/avif" />
+              <img
+                src={view === 'front' ? frontPng : backPng}
+                alt=""
+                aria-hidden="true"
+                className="realistic-body-img"
+                draggable={false}
+              />
+            </picture>
+          )}
 
-          {/* Clickable muscle vector paths */}
-          <g className={!heatmap && mode === 'simple' ? 'mode-simple-group' : 'mode-detailed-group'}>
-            {regions.map((region) => {
-              const key = getRegionKey(region);
-              const selected = isRegionSelected(region);
-              const hovered = hoveredKey === key;
-              const heatmapRole = getRegionRoleInHeatmap(region);
-
-              const classes = ['muscle-region'];
-              if (heatmap) {
-                if (heatmapRole) {
-                  classes.push(`role-${heatmapRole}`);
-                } else {
-                  classes.push('is-dimmed');
-                }
-              } else if (selected) {
-                classes.push('is-selected');
-              }
-              if (hovered && !selected) {
-                classes.push('is-hovered');
-              }
-
-              return (
-                <path
-                  key={region.id}
-                  d={region.d}
-                  className={classes.join(' ')}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={getRegionLabel(region)}
-                  aria-pressed={selected}
-                  data-muscle-id={region.muscleId}
-                  data-group-id={region.groupId}
-                  onMouseEnter={() => setHoveredKey(key)}
-                  onMouseLeave={() => setHoveredKey((prev) => (prev === key ? null : prev))}
-                  onFocus={() => setHoveredKey(key)}
-                  onBlur={() => setHoveredKey((prev) => (prev === key ? null : prev))}
-                  onClick={() => handleRegionClick(region)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleRegionClick(region);
-                    }
-                  }}
-                />
-              );
-            })}
-          </g>
-
-          {/* Anatomical reference landmarks (non-interactive) */}
-          <g
-            aria-hidden="true"
-            fill="none"
-            stroke="var(--body-landmark-stroke)"
-            strokeWidth="1.15"
-            strokeLinecap="round"
-            pointerEvents="none"
+          <svg
+            className={`anatomy-svg ${isRealistic ? 'is-realistic-overlay' : ''}`}
+            width={svgWidth}
+            height={svgHeight}
+            viewBox={`0 0 ${ANATOMY_VIEWBOX.width} ${ANATOMY_VIEWBOX.height}`}
+            role="group"
+            aria-label={`人体${view === 'front' ? '正面' : '背面'}${isRealistic ? '真实肌理' : '简约图谱'}肌肉解剖交互图`}
           >
-            {landmarks.map((d, idx) => (
-              <path key={idx} d={d} />
-            ))}
-          </g>
-        </svg>
+            {/* Base human athletic silhouette (rendered in schematic mode only) */}
+            {!isRealistic && (
+              <g aria-hidden="true">
+                <path
+                  d={BODY_SILHOUETTE_PATH}
+                  fill="var(--body-silhouette-fill)"
+                  stroke="var(--body-silhouette-stroke)"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+              </g>
+            )}
+
+            {/* Clickable muscle vector paths */}
+            <g
+              className={[
+                !heatmap && mode === 'simple' ? 'mode-simple-group' : 'mode-detailed-group',
+                isRealistic ? 'style-realistic-regions' : 'style-schematic-regions',
+              ].join(' ')}
+            >
+              {regions.map((region) => {
+                const key = getRegionKey(region);
+                const selected = isRegionSelected(region);
+                const hovered = hoveredKey === key;
+                const heatmapRole = getRegionRoleInHeatmap(region);
+
+                const classes = ['muscle-region'];
+                if (heatmap) {
+                  if (heatmapRole) {
+                    classes.push(`role-${heatmapRole}`);
+                  } else {
+                    classes.push('is-dimmed');
+                  }
+                } else if (selected) {
+                  classes.push('is-selected');
+                }
+                if (hovered && !selected) {
+                  classes.push('is-hovered');
+                }
+
+                return (
+                  <path
+                    key={region.id}
+                    d={region.d}
+                    className={classes.join(' ')}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={getRegionLabel(region)}
+                    aria-pressed={selected}
+                    data-muscle-id={region.muscleId}
+                    data-group-id={region.groupId}
+                    onMouseEnter={() => setHoveredKey(key)}
+                    onMouseLeave={() => setHoveredKey((prev) => (prev === key ? null : prev))}
+                    onFocus={() => setHoveredKey(key)}
+                    onBlur={() => setHoveredKey((prev) => (prev === key ? null : prev))}
+                    onClick={() => handleRegionClick(region)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleRegionClick(region);
+                      }
+                    }}
+                  />
+                );
+              })}
+            </g>
+
+            {/* Anatomical reference landmarks (schematic mode only) */}
+            {!isRealistic && (
+              <g
+                aria-hidden="true"
+                fill="none"
+                stroke="var(--body-landmark-stroke)"
+                strokeWidth="1.15"
+                strokeLinecap="round"
+                pointerEvents="none"
+              >
+                {landmarks.map((d, idx) => (
+                  <path key={idx} d={d} />
+                ))}
+              </g>
+            )}
+          </svg>
+        </div>
 
         {hoveredTooltip && (
           <div className="svg-floating-tooltip" aria-live="polite">
@@ -385,13 +448,18 @@ export function BodyMap({
                 当前选中
               </span>
               <span>
-                <i className="legend-dot" style={{ background: 'var(--muscle-idle-fill)' }} />
-                点击任意肌群查看动作
+                <i
+                  className="legend-dot"
+                  style={{ background: isRealistic ? '#c95c50' : 'var(--muscle-idle-fill)' }}
+                />
+                {isRealistic ? '点击真实肌肉查看动作' : '点击任意肌群查看动作'}
               </span>
             </>
           )}
         </div>
-        <span>{mode === 'simple' ? '小白精简模式' : '专业细分模式'}</span>
+        <span>
+          {isRealistic ? '真实肌理' : '简约图谱'} · {mode === 'simple' ? '小白精简' : '专业细分'}
+        </span>
       </div>
 
       <button type="button" className="mobile-jump-btn" onClick={scrollToDetail}>
