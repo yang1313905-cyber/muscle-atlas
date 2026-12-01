@@ -4,6 +4,8 @@ import frontAvif from '../assets/anatomy/anatomy-front.avif';
 import frontPng from '../assets/anatomy/anatomy-front.png';
 import backAvif from '../assets/anatomy/anatomy-back.avif';
 import backPng from '../assets/anatomy/anatomy-back.png';
+import maskFrontPng from '../assets/anatomy/muscle-mask-front.png';
+import maskBackPng from '../assets/anatomy/muscle-mask-back.png';
 import {
   ANATOMY_LANDMARKS,
   ANATOMY_REGIONS,
@@ -83,6 +85,7 @@ export function BodyMap({
   const regions = isRealistic ? REALISTIC_ANATOMY_REGIONS[view] : ANATOMY_REGIONS[view];
   const landmarks = ANATOMY_LANDMARKS[view];
   const zoom = ZOOM_STEPS[zoomIdx];
+  const activeMaskUrl = view === 'front' ? maskFrontPng : maskBackPng;
 
   const getRegionKey = (r: AnatomyPathRegion) =>
     heatmap || mode === 'detailed' ? r.muscleId : r.groupId;
@@ -303,11 +306,13 @@ export function BodyMap({
 
       <div className={`svg-viewport ${isRealistic ? 'is-realistic-stage' : ''}`}>
         <div
-          className="anatomy-stage-box"
+          className={`anatomy-stage-box ${isRealistic ? 'is-realistic-box' : ''}`}
           style={{ width: svgWidth, height: svgHeight }}
         >
           {isRealistic && (
-            <picture className={`realistic-body-picture ${heatmap ? 'is-heatmap-muted' : ''}`}>
+            <picture
+              className={`realistic-body-picture ${heatmap ? 'is-heatmap-muted' : 'is-focus-muted'}`}
+            >
               <source srcSet={view === 'front' ? frontAvif : backAvif} type="image/avif" />
               <img
                 src={view === 'front' ? frontPng : backPng}
@@ -318,6 +323,81 @@ export function BodyMap({
               />
             </picture>
           )}
+
+          {/* Pixel-exact muscle-fiber highlight layers (realistic mode visual only; pointer-events: none) */}
+          {isRealistic && (() => {
+            const getVisualState = (region: AnatomyPathRegion): string | null => {
+              const key = getRegionKey(region);
+              const selected = isRegionSelected(region);
+              const hovered = hoveredKey === key;
+              const heatmapRole = getRegionRoleInHeatmap(region);
+              if (heatmap) return heatmapRole ? `role-${heatmapRole}` : null;
+              if (selected) return 'is-selected';
+              if (hovered) return 'is-hovered';
+              return null;
+            };
+
+            const activeSuperficial = regions
+              .filter((r) => r.muscleId !== 'erector_spinae')
+              .map((r) => ({ region: r, state: getVisualState(r) }))
+              .filter((item): item is { region: AnatomyPathRegion; state: string } => Boolean(item.state));
+
+            const activeDeep = regions
+              .filter((r) => r.muscleId === 'erector_spinae')
+              .map((r) => ({ region: r, state: getVisualState(r) }))
+              .filter((item): item is { region: AnatomyPathRegion; state: string } => Boolean(item.state));
+
+            const maskStyle = {
+              WebkitMaskImage: `url(${activeMaskUrl})`,
+              maskImage: `url(${activeMaskUrl})`,
+            };
+
+            return (
+              <>
+                <div className="realistic-visual-layer is-multiply-blend" style={maskStyle} aria-hidden="true">
+                  <svg viewBox={`0 0 ${ANATOMY_VIEWBOX.width} ${ANATOMY_VIEWBOX.height}`}>
+                    {activeSuperficial.map(({ region, state }) => (
+                      <path
+                        key={`vis_mul_${region.id}`}
+                        d={region.d}
+                        className={`realistic-hl-path ${state}`}
+                      />
+                    ))}
+                  </svg>
+                </div>
+
+                {heatmap && activeSuperficial.some((item) => item.state === 'role-secondary' || item.state === 'role-stabilizer') && (
+                  <div className="realistic-visual-layer is-color-blend" style={maskStyle} aria-hidden="true">
+                    <svg viewBox={`0 0 ${ANATOMY_VIEWBOX.width} ${ANATOMY_VIEWBOX.height}`}>
+                      {activeSuperficial
+                        .filter((item) => item.state === 'role-secondary' || item.state === 'role-stabilizer')
+                        .map(({ region, state }) => (
+                          <path
+                            key={`vis_col_${region.id}`}
+                            d={region.d}
+                            className={`realistic-hl-chroma ${state}`}
+                          />
+                        ))}
+                    </svg>
+                  </div>
+                )}
+
+                {activeDeep.length > 0 && (
+                  <div className="realistic-visual-layer is-deep-fascia" aria-hidden="true">
+                    <svg viewBox={`0 0 ${ANATOMY_VIEWBOX.width} ${ANATOMY_VIEWBOX.height}`}>
+                      {activeDeep.map(({ region, state }) => (
+                        <path
+                          key={`vis_deep_${region.id}`}
+                          d={region.d}
+                          className={`realistic-hl-deep ${state}`}
+                        />
+                      ))}
+                    </svg>
+                  </div>
+                )}
+              </>
+            );
+          })()}
 
           <svg
             className={`anatomy-svg ${isRealistic ? 'is-realistic-overlay' : ''}`}

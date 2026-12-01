@@ -1,8 +1,10 @@
 /**
  * Dedicated Organic Muscle Contours for Realistic Anatomical Visualization Mode (`真实肌理`).
- * Traced directly against `src/assets/anatomy/anatomy-front.png` & `anatomy-back.png`
- * in the canonical 360x720 coordinate space so highlights hug true sculpted muscle bellies
- * and tendon seams rather than schematic geometric blocks.
+ * Aligned pixel-for-pixel to the extracted muscle-tissue boundaries of
+ * `src/assets/anatomy/anatomy-front.png` & `anatomy-back.png` (360x720 canonical space).
+ * Visual highlighting is further clipped by the pixel-accurate muscle-fiber tissue mask
+ * (`muscle-mask-front.png` / `muscle-mask-back.png`) so tendons, fascia, kneecaps,
+ * Achilles tendons, ab intersections, and background pixels stay 100% crisp and untouched.
  */
 
 import type { BodyView, DetailedMuscleId, SimpleGroupId } from '../core/types';
@@ -44,30 +46,30 @@ function expandSymmetric(specs: RealisticHalfSpec[]): AnatomyPathRegion[] {
   return result;
 }
 
-/** Organic front muscle contours traced directly from anatomy-front.png (10px coordinate grid) */
+/** Organic front muscle contours aligned directly to anatomy-front.png muscle-fiber boundaries */
 const REALISTIC_FRONT_HALF: RealisticHalfSpec[] = [
   {
     muscleId: 'trap_upper',
     groupId: 'traps',
     view: 'front',
     leftD:
-      'M 156 114 C 146 121 133 127 120 133 C 131 136 144 137 155 137 C 155 128 155 121 156 114 Z',
-    anchorLeft: { x: 142, y: 129 },
+      'M 159 112 C 148 120 133 127 118 134 C 129 138 144 139 156 139 C 157 129 158 120 159 112 Z',
+    anchorLeft: { x: 143, y: 130 },
   },
   {
     muscleId: 'delt_lateral',
     groupId: 'shoulders',
     view: 'front',
     leftD:
-      'M 115 134 C 99 139 87 151 84 169 C 83 181 85 192 89 198 C 95 190 100 174 104 157 C 108 146 112 138 115 134 Z',
-    anchorLeft: { x: 95, y: 167 },
+      'M 117 132 C 98 137 85 151 82 170 C 81 183 84 195 89 200 C 95 191 101 174 105 156 C 109 144 114 136 117 132 Z',
+    anchorLeft: { x: 94, y: 168 },
   },
   {
     muscleId: 'delt_anterior',
     groupId: 'shoulders',
     view: 'front',
     leftD:
-      'M 122 136 C 118 147 113 162 106 176 C 101 186 96 192 91 196 C 97 186 102 170 106 155 C 110 144 114 138 117 135 Z',
+      'M 125 134 C 121 146 114 163 107 177 C 102 187 96 194 90 199 C 96 188 101 171 105 156 C 109 144 114 136 117 132 Z',
     anchorLeft: { x: 109, y: 162 },
   },
   {
@@ -75,7 +77,7 @@ const REALISTIC_FRONT_HALF: RealisticHalfSpec[] = [
     groupId: 'chest',
     view: 'front',
     leftD:
-      'M 174 141 C 156 140 138 139 123 138 C 120 147 117 156 114 166 C 134 160 155 156 175 158 C 175 151 174 145 174 141 Z',
+      'M 178 139 C 158 138 139 137 124 136 C 120 146 116 156 112 166 C 133 160 156 156 178 158 Z',
     anchorLeft: { x: 148, y: 150 },
   },
   {
@@ -83,79 +85,79 @@ const REALISTIC_FRONT_HALF: RealisticHalfSpec[] = [
     groupId: 'chest',
     view: 'front',
     leftD:
-      'M 175 159 C 155 157 134 161 114 167 C 114 176 115 184 118 190 C 138 189 158 187 175 182 Z',
-    anchorLeft: { x: 147, y: 175 },
+      'M 178 159 C 156 157 133 161 112 167 C 112 176 114 185 117 191 C 138 190 159 188 178 183 Z',
+    anchorLeft: { x: 147, y: 176 },
   },
   {
     muscleId: 'pec_lower',
     groupId: 'chest',
     view: 'front',
     leftD:
-      'M 175 183 C 158 188 138 190 118 191 C 122 204 134 214 151 214 C 164 214 173 206 176 195 Z',
-    anchorLeft: { x: 149, y: 201 },
+      'M 178 184 C 159 189 138 191 117 192 C 121 205 134 216 152 216 C 165 216 174 208 178 196 Z',
+    anchorLeft: { x: 149, y: 202 },
   },
   {
     muscleId: 'biceps_brachii',
     groupId: 'biceps',
     view: 'front',
     leftD:
-      'M 107 180 C 98 188 91 202 89 222 C 88 236 89 248 93 254 C 101 248 109 233 113 214 C 115 198 113 186 107 180 Z',
-    anchorLeft: { x: 102, y: 218 },
+      'M 110 177 C 100 185 92 201 89 222 C 88 237 89 249 94 256 C 103 249 111 234 116 213 C 118 196 116 183 110 177 Z',
+    anchorLeft: { x: 103, y: 218 },
   },
   {
     muscleId: 'brachialis',
     groupId: 'biceps',
     view: 'front',
     leftD:
-      'M 90 197 C 83 208 78 224 76 242 C 76 250 79 255 86 255 C 88 245 88 232 89 219 C 90 209 91 202 90 197 Z',
-    anchorLeft: { x: 83, y: 229 },
+      'M 90 198 C 82 208 77 224 74 243 C 74 251 78 256 86 256 C 88 246 88 232 89 219 C 90 209 91 202 90 198 Z',
+    anchorLeft: { x: 82, y: 229 },
   },
   {
     muscleId: 'brachioradialis',
     groupId: 'forearms',
     view: 'front',
     leftD:
-      'M 76 249 C 68 270 60 302 54 346 C 57 349 60 349 63 347 C 71 317 79 286 85 262 C 83 254 80 250 76 249 Z',
-    anchorLeft: { x: 69, y: 298 },
+      'M 75 247 C 66 269 57 302 51 348 C 55 351 60 351 65 348 C 73 318 81 286 87 262 C 85 253 80 248 75 247 Z',
+    anchorLeft: { x: 68, y: 299 },
   },
   {
     muscleId: 'forearm_flexors',
     groupId: 'forearms',
     view: 'front',
     leftD:
-      'M 102 258 C 95 258 90 261 87 268 C 79 292 71 320 64 348 C 68 351 73 352 77 349 C 88 322 97 294 103 270 C 104 264 104 260 102 258 Z',
-    anchorLeft: { x: 86, y: 305 },
+      'M 103 257 C 96 257 90 259 87 263 C 80 288 72 319 65 349 C 69 352 75 353 80 350 C 91 322 100 293 105 269 C 106 263 106 259 103 257 Z',
+    anchorLeft: { x: 87, y: 306 },
   },
   {
     muscleId: 'serratus_anterior',
     groupId: 'core',
     view: 'front',
     leftD:
-      'M 118 199 C 120 221 123 242 127 259 C 136 254 142 244 146 229 C 148 220 147 215 144 212 C 134 211 124 206 118 199 Z',
-    anchorLeft: { x: 133, y: 232 },
+      'M 117 197 C 119 220 122 245 125 264 C 135 260 143 248 147 232 C 149 222 148 215 145 212 C 134 211 124 205 117 197 Z',
+    anchorLeft: { x: 133, y: 233 },
   },
   {
     muscleId: 'rectus_abdominis',
     groupId: 'core',
     view: 'front',
     leftD:
-      'M 176 206 C 166 208 156 213 151 218 C 148 242 148 274 151 305 C 154 329 164 348 176 356 Z',
-    anchorLeft: { x: 164, y: 280 },
+      'M 178 205 C 167 207 156 212 150 218 C 147 242 147 276 150 309 C 154 334 164 354 178 362 Z',
+    anchorLeft: { x: 164, y: 282 },
   },
   {
     muscleId: 'obliques',
     groupId: 'core',
     view: 'front',
     leftD:
-      'M 146 242 C 140 253 133 260 126 263 C 125 285 123 305 120 321 C 133 335 146 344 156 348 C 151 323 148 286 147 253 Z',
-    anchorLeft: { x: 137, y: 298 },
+      'M 147 236 C 141 249 133 259 125 264 C 124 287 121 308 118 325 C 132 339 146 348 157 352 C 151 325 148 286 147 236 Z',
+    anchorLeft: { x: 137, y: 299 },
   },
   {
     muscleId: 'hip_flexors',
     groupId: 'quads',
     view: 'front',
     leftD:
-      'M 120 325 C 114 342 110 362 108 383 C 117 379 126 371 134 361 C 140 355 144 351 146 348 C 136 341 127 334 120 325 Z',
+      'M 119 322 C 112 340 108 360 106 383 C 117 379 128 371 138 361 C 143 356 147 352 150 350 C 139 341 127 332 119 322 Z',
     anchorLeft: { x: 123, y: 356 },
   },
   {
@@ -163,68 +165,68 @@ const REALISTIC_FRONT_HALF: RealisticHalfSpec[] = [
     groupId: 'quads',
     view: 'front',
     leftD:
-      'M 109 385 C 107 418 111 456 122 496 C 125 502 129 503 132 499 C 130 468 128 424 128 377 C 122 380 115 384 109 385 Z',
-    anchorLeft: { x: 119, y: 441 },
+      'M 106 384 C 103 419 108 460 120 502 C 124 507 129 507 132 502 C 130 469 128 424 129 375 C 122 379 114 383 106 384 Z',
+    anchorLeft: { x: 118, y: 442 },
   },
   {
     muscleId: 'rectus_femoris',
     groupId: 'quads',
     view: 'front',
     leftD:
-      'M 137 362 C 131 375 129 400 130 436 C 131 462 134 482 139 493 C 144 496 148 493 150 485 C 153 456 153 418 147 378 C 144 370 141 364 137 362 Z',
-    anchorLeft: { x: 141, y: 431 },
+      'M 138 360 C 131 374 129 401 130 438 C 131 464 134 484 139 496 C 144 499 149 496 151 487 C 155 456 156 416 151 368 C 148 362 143 360 138 360 Z',
+    anchorLeft: { x: 142, y: 432 },
   },
   {
     muscleId: 'vastus_medialis',
     groupId: 'quads',
     view: 'front',
     leftD:
-      'M 161 431 C 154 449 151 475 151 497 C 155 507 162 507 166 498 C 170 478 171 456 168 440 C 166 435 164 432 161 431 Z',
-    anchorLeft: { x: 160, y: 472 },
+      'M 158 419 C 153 442 150 474 150 503 C 154 514 162 515 167 506 C 172 484 173 456 170 435 C 167 427 163 422 158 419 Z',
+    anchorLeft: { x: 161, y: 472 },
   },
   {
     muscleId: 'hip_adductors',
     groupId: 'adductors',
     view: 'front',
     leftD:
-      'M 150 355 C 149 374 152 399 158 422 C 161 426 165 429 169 430 C 174 415 176 396 175 381 C 167 373 158 364 150 355 Z',
-    anchorLeft: { x: 164, y: 396 },
+      'M 150 352 C 151 373 154 398 159 418 C 163 422 167 426 170 430 C 176 414 178 394 177 377 C 168 370 159 361 150 352 Z',
+    anchorLeft: { x: 165, y: 392 },
   },
   {
     muscleId: 'tibialis_anterior',
     groupId: 'calves',
     view: 'front',
     leftD:
-      'M 132 538 C 127 546 124 564 125 588 C 126 609 130 630 134 645 C 136 647 139 646 140 640 C 142 612 142 576 140 547 C 138 541 135 538 132 538 Z',
+      'M 131 534 C 125 544 123 566 124 592 C 125 615 129 635 134 650 C 137 652 140 650 141 644 C 143 614 143 576 141 544 C 139 537 135 534 131 534 Z',
     anchorLeft: { x: 133, y: 592 },
   },
 ];
 
-/** Organic back muscle contours traced directly from anatomy-back.png (10px coordinate grid) */
+/** Organic back muscle contours aligned directly to anatomy-back.png muscle-fiber boundaries */
 const REALISTIC_BACK_HALF: RealisticHalfSpec[] = [
   {
     muscleId: 'trap_upper',
     groupId: 'traps',
     view: 'back',
     leftD:
-      'M 178 106 C 170 108 161 111 156 115 C 144 124 129 132 115 138 C 129 144 148 148 178 148 Z',
-    anchorLeft: { x: 152, y: 133 },
+      'M 178 96 C 169 97 160 100 155 109 C 145 122 129 131 113 138 C 128 145 148 149 178 149 Z',
+    anchorLeft: { x: 152, y: 132 },
   },
   {
     muscleId: 'trap_middle',
     groupId: 'traps',
     view: 'back',
     leftD:
-      'M 178 149 C 162 149 148 150 139 152 C 143 163 148 174 153 183 C 161 185 170 184 178 182 Z',
-    anchorLeft: { x: 163, y: 166 },
+      'M 178 150 C 161 150 147 151 139 153 C 143 164 148 175 153 184 C 161 186 170 185 178 183 Z',
+    anchorLeft: { x: 163, y: 167 },
   },
   {
     muscleId: 'trap_lower',
     groupId: 'traps',
     view: 'back',
     leftD:
-      'M 178 183 C 170 185 161 186 153 184 C 160 207 169 229 178 249 Z',
-    anchorLeft: { x: 168, y: 209 },
+      'M 178 184 C 170 186 161 187 153 185 C 160 208 169 231 178 251 Z',
+    anchorLeft: { x: 168, y: 210 },
   },
   {
     muscleId: 'rhomboids',
@@ -239,15 +241,15 @@ const REALISTIC_BACK_HALF: RealisticHalfSpec[] = [
     groupId: 'shoulders',
     view: 'back',
     leftD:
-      'M 110 140 C 96 144 87 156 84 174 C 84 184 86 193 89 198 C 94 189 99 175 102 159 C 104 149 107 143 110 140 Z',
-    anchorLeft: { x: 93, y: 169 },
+      'M 111 137 C 95 142 85 155 82 174 C 82 185 84 195 88 200 C 94 190 99 175 102 158 C 104 148 107 141 111 137 Z',
+    anchorLeft: { x: 92, y: 169 },
   },
   {
     muscleId: 'delt_posterior',
     groupId: 'shoulders',
     view: 'back',
     leftD:
-      'M 134 154 C 125 146 118 141 111 140 C 106 150 101 165 95 186 C 106 183 121 171 134 154 Z',
+      'M 137 153 C 127 144 119 139 112 138 C 106 149 100 165 94 188 C 107 185 123 172 137 153 Z',
     anchorLeft: { x: 113, y: 163 },
   },
   {
@@ -255,7 +257,7 @@ const REALISTIC_BACK_HALF: RealisticHalfSpec[] = [
     groupId: 'shoulders',
     view: 'back',
     leftD:
-      'M 137 158 C 127 168 118 177 112 183 C 118 192 129 197 140 197 C 140 184 139 170 137 158 Z',
+      'M 139 155 C 127 169 115 179 108 185 C 115 193 128 197 140 197 C 140 183 140 168 139 155 Z',
     anchorLeft: { x: 127, y: 182 },
   },
   {
@@ -263,7 +265,7 @@ const REALISTIC_BACK_HALF: RealisticHalfSpec[] = [
     groupId: 'back',
     view: 'back',
     leftD:
-      'M 113 189 C 115 199 122 207 132 209 C 141 210 148 208 150 203 C 145 198 131 196 113 189 Z',
+      'M 112 188 C 114 199 122 207 133 209 C 142 210 149 208 152 203 C 146 198 131 195 112 188 Z',
     anchorLeft: { x: 132, y: 202 },
   },
   {
@@ -271,31 +273,32 @@ const REALISTIC_BACK_HALF: RealisticHalfSpec[] = [
     groupId: 'back',
     view: 'back',
     leftD:
-      'M 118 208 C 122 236 126 266 125 292 C 124 302 123 308 124 311 C 130 310 136 305 142 295 C 149 280 155 262 163 245 C 161 230 156 218 150 209 C 140 212 129 212 118 208 Z',
-    anchorLeft: { x: 138, y: 260 },
+      'M 114 206 C 118 238 121 272 118 316 C 127 316 136 309 143 296 C 151 280 157 262 166 244 C 163 229 157 217 151 208 C 140 212 127 211 114 206 Z',
+    anchorLeft: { x: 137, y: 262 },
   },
   {
+    // Deep bilateral paraspinal muscle column underlying the thoracolumbar fascia
     muscleId: 'erector_spinae',
     groupId: 'lower_back',
     view: 'back',
     leftD:
-      'M 178 248 C 170 255 162 264 156 278 C 151 292 150 307 154 318 C 161 329 170 337 178 344 Z',
-    anchorLeft: { x: 165, y: 296 },
+      'M 176 250 C 170 256 164 268 161 286 C 159 302 160 317 166 328 C 170 333 174 336 176 337 Z',
+    anchorLeft: { x: 168, y: 294 },
   },
   {
     muscleId: 'triceps_lateral',
     groupId: 'triceps',
     view: 'back',
     leftD:
-      'M 94 191 C 87 199 83 215 80 236 C 79 246 81 253 86 255 C 92 246 97 230 98 211 C 99 201 97 194 94 191 Z',
-    anchorLeft: { x: 89, y: 224 },
+      'M 94 189 C 86 198 81 215 78 237 C 77 247 80 254 86 256 C 92 246 97 230 98 211 C 99 200 97 193 94 189 Z',
+    anchorLeft: { x: 88, y: 224 },
   },
   {
     muscleId: 'triceps_long',
     groupId: 'triceps',
     view: 'back',
     leftD:
-      'M 112 184 C 105 188 100 200 99 218 C 98 231 99 242 103 248 C 110 242 115 227 116 209 C 117 196 115 187 112 184 Z',
+      'M 113 183 C 105 187 100 200 99 218 C 98 232 99 243 103 249 C 111 243 116 227 117 209 C 118 195 116 186 113 183 Z',
     anchorLeft: { x: 108, y: 217 },
   },
   {
@@ -303,63 +306,63 @@ const REALISTIC_BACK_HALF: RealisticHalfSpec[] = [
     groupId: 'triceps',
     view: 'back',
     leftD:
-      'M 103 250 C 97 247 89 249 85 256 C 84 264 87 273 93 275 C 99 274 104 266 105 256 Z',
-    anchorLeft: { x: 94, y: 263 },
+      'M 104 249 C 97 246 86 248 80 255 C 77 265 81 276 89 278 C 97 278 104 268 106 256 Z',
+    anchorLeft: { x: 92, y: 264 },
   },
   {
     muscleId: 'brachioradialis',
     groupId: 'forearms',
     view: 'back',
     leftD:
-      'M 78 262 C 70 282 62 311 55 348 C 58 351 61 351 64 349 C 72 322 79 294 84 270 C 82 265 80 262 78 262 Z',
-    anchorLeft: { x: 69, y: 306 },
+      'M 77 259 C 68 281 60 311 52 352 C 56 355 60 355 64 352 C 72 324 79 294 84 268 C 82 262 80 259 77 259 Z',
+    anchorLeft: { x: 68, y: 307 },
   },
   {
     muscleId: 'forearm_extensors',
     groupId: 'forearms',
     view: 'back',
     leftD:
-      'M 100 278 C 94 278 88 280 85 286 C 78 308 71 330 65 351 C 69 354 74 354 78 351 C 88 327 96 303 101 285 C 102 281 102 279 100 278 Z',
-    anchorLeft: { x: 85, y: 317 },
+      'M 102 276 C 95 276 88 278 85 285 C 78 308 71 332 65 354 C 70 357 76 357 80 354 C 90 328 99 302 104 284 C 105 279 104 277 102 276 Z',
+    anchorLeft: { x: 86, y: 317 },
   },
   {
     muscleId: 'gluteus_medius',
     groupId: 'glutes',
     view: 'back',
     leftD:
-      'M 122 316 C 117 328 115 340 116 353 C 128 344 142 338 155 335 C 145 326 134 319 122 316 Z',
-    anchorLeft: { x: 133, y: 335 },
+      'M 121 314 C 115 327 113 341 114 355 C 127 345 142 338 156 335 C 145 325 133 317 121 314 Z',
+    anchorLeft: { x: 132, y: 335 },
   },
   {
     muscleId: 'gluteus_maximus',
     groupId: 'glutes',
     view: 'back',
     leftD:
-      'M 178 348 C 167 341 159 337 156 336 C 141 339 127 345 117 355 C 115 373 118 391 127 402 C 139 409 158 410 174 401 C 178 394 178 372 178 348 Z',
-    anchorLeft: { x: 147, y: 376 },
+      'M 178 347 C 167 340 159 336 156 336 C 140 339 126 346 115 356 C 113 375 117 394 127 404 C 139 411 159 412 175 402 C 179 395 179 372 178 347 Z',
+    anchorLeft: { x: 147, y: 377 },
   },
   {
     muscleId: 'biceps_femoris',
     groupId: 'hamstrings',
     view: 'back',
     leftD:
-      'M 119 407 C 113 438 116 476 125 514 C 128 521 133 522 137 516 C 142 491 144 453 145 412 C 135 412 126 410 119 407 Z',
-    anchorLeft: { x: 131, y: 466 },
+      'M 111 405 C 107 438 112 478 122 518 C 126 525 133 526 137 519 C 142 493 144 454 145 412 C 133 412 121 409 111 405 Z',
+    anchorLeft: { x: 129, y: 467 },
   },
   {
     muscleId: 'semitendinosus_membranosus',
     groupId: 'hamstrings',
     view: 'back',
     leftD:
-      'M 146 412 C 145 451 144 488 143 513 C 148 523 156 522 161 515 C 166 490 168 456 165 411 C 159 412 153 413 146 412 Z',
-    anchorLeft: { x: 155, y: 468 },
+      'M 146 412 C 145 451 144 488 143 515 C 148 526 157 526 162 518 C 167 492 169 456 165 410 C 159 412 153 412 146 412 Z',
+    anchorLeft: { x: 155, y: 469 },
   },
   {
     muscleId: 'hip_adductors',
     groupId: 'adductors',
     view: 'back',
     leftD:
-      'M 166 410 C 168 430 168 450 167 468 C 171 464 174 452 175 436 C 176 420 176 410 175 404 C 172 407 169 409 166 410 Z',
+      'M 166 409 C 168 430 168 450 167 468 C 172 464 175 452 176 436 C 177 420 177 410 176 403 C 173 406 170 408 166 409 Z',
     anchorLeft: { x: 171, y: 436 },
   },
   {
@@ -367,7 +370,7 @@ const REALISTIC_BACK_HALF: RealisticHalfSpec[] = [
     groupId: 'calves',
     view: 'back',
     leftD:
-      'M 143 534 C 138 525 129 528 124 544 C 119 566 121 592 130 606 C 136 607 141 602 144 595 C 148 604 154 612 160 610 C 166 594 167 568 162 544 C 158 530 149 526 143 534 Z',
+      'M 143 530 C 138 521 128 524 122 542 C 117 566 119 594 129 608 C 135 609 141 603 144 596 C 148 606 154 614 161 612 C 168 595 169 567 164 542 C 160 526 150 522 143 530 Z',
     anchorLeft: { x: 144, y: 572 },
   },
   {
@@ -375,8 +378,8 @@ const REALISTIC_BACK_HALF: RealisticHalfSpec[] = [
     groupId: 'calves',
     view: 'back',
     leftD:
-      'M 127 604 C 130 624 135 642 139 656 C 143 659 149 659 153 656 C 157 642 160 624 162 608 C 156 613 150 610 144 598 C 139 606 133 609 127 604 Z',
-    anchorLeft: { x: 144, y: 634 },
+      'M 124 604 C 128 627 134 648 139 664 C 143 667 150 667 154 664 C 159 648 162 627 165 607 C 158 614 150 611 144 599 C 139 607 131 610 124 604 Z',
+    anchorLeft: { x: 144, y: 636 },
   },
 ];
 

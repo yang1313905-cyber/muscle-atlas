@@ -568,6 +568,10 @@ button {
   transition: width 0.2s ease, height 0.2s ease;
 }
 
+.anatomy-stage-box.is-realistic-box {
+  isolation: isolate;
+}
+
 .realistic-body-picture {
   position: absolute;
   inset: 0;
@@ -576,12 +580,111 @@ button {
   transition: filter 0.22s ease, opacity 0.22s ease;
 }
 
+.realistic-body-picture.is-focus-muted {
+  filter: saturate(0.46) contrast(1.04) brightness(1.01);
+}
+
 .realistic-body-picture.is-heatmap-muted {
-  filter: saturate(0.45) contrast(0.95) brightness(0.94);
+  filter: saturate(0.36) contrast(1.04) brightness(1.02);
+}
+
+[data-theme='dark'] .realistic-body-picture.is-focus-muted {
+  filter: saturate(0.48) contrast(1.06) brightness(0.96);
 }
 
 [data-theme='dark'] .realistic-body-picture.is-heatmap-muted {
-  filter: saturate(0.42) brightness(0.78);
+  filter: saturate(0.34) contrast(1.06) brightness(0.94);
+}
+
+.realistic-visual-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.realistic-visual-layer svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.realistic-visual-layer.is-multiply-blend {
+  mix-blend-mode: multiply;
+}
+
+.realistic-visual-layer.is-color-blend {
+  mix-blend-mode: color;
+}
+
+.realistic-visual-layer.is-deep-fascia {
+  mix-blend-mode: multiply;
+}
+
+.realistic-hl-path {
+  stroke: none;
+  transition: fill 0.16s ease, opacity 0.16s ease;
+}
+
+.realistic-hl-path.is-hovered {
+  fill: rgba(235, 36, 82, 0.42);
+}
+
+.realistic-hl-path.is-selected,
+.realistic-hl-path.role-primary {
+  fill: rgba(235, 16, 62, 0.88);
+}
+
+.realistic-hl-path.role-secondary {
+  fill: rgba(245, 168, 18, 0.36);
+}
+
+.realistic-hl-path.role-stabilizer {
+  fill: rgba(24, 168, 245, 0.38);
+}
+
+.realistic-hl-chroma.role-secondary {
+  fill: rgba(255, 186, 16, 0.96);
+}
+
+.realistic-hl-chroma.role-stabilizer {
+  fill: rgba(28, 178, 255, 0.96);
+}
+
+.realistic-hl-deep {
+  stroke: none;
+  filter: blur(1.3px);
+}
+
+.realistic-hl-deep.is-hovered {
+  fill: rgba(225, 29, 72, 0.28);
+}
+
+.realistic-hl-deep.is-selected,
+.realistic-hl-deep.role-primary {
+  fill: rgba(225, 29, 72, 0.56);
+}
+
+.realistic-hl-deep.role-secondary {
+  fill: rgba(234, 148, 12, 0.58);
+}
+
+.realistic-hl-deep.role-stabilizer {
+  fill: rgba(14, 148, 226, 0.56);
+}
+
+[data-theme='dark'] .realistic-hl-path.is-selected,
+[data-theme='dark'] .realistic-hl-path.role-primary {
+  fill: rgba(248, 28, 76, 0.92);
+}
+
+[data-theme='dark'] .realistic-hl-deep.is-selected,
+[data-theme='dark'] .realistic-hl-deep.role-primary {
+  fill: rgba(244, 63, 94, 0.66);
 }
 
 .realistic-body-img {
@@ -607,6 +710,8 @@ button {
 .anatomy-svg.is-realistic-overlay {
   position: relative;
   z-index: 2;
+  width: 100%;
+  height: 100%;
 }
 
 .muscle-region {
@@ -665,94 +770,31 @@ button {
   opacity: 0.34;
 }
 
-/* Realistic mode organic fiber-hugging overlays (placed AFTER base schematic rules to guarantee clean cascade) */
-.style-realistic-regions .muscle-region {
+/* Realistic mode interactive hit-testing overlay (visual highlighting is rendered by the pixel-masked fiber layer below) */
+.style-realistic-regions .muscle-region,
+.style-realistic-regions .muscle-region:hover,
+.style-realistic-regions .muscle-region.is-hovered,
+.style-realistic-regions .muscle-region.is-selected,
+.style-realistic-regions.mode-simple-group .muscle-region:hover,
+.style-realistic-regions.mode-simple-group .muscle-region.is-hovered,
+.style-realistic-regions.mode-simple-group .muscle-region.is-selected,
+.style-realistic-regions .muscle-region.role-primary,
+.style-realistic-regions .muscle-region.role-secondary,
+.style-realistic-regions .muscle-region.role-stabilizer,
+.style-realistic-regions .muscle-region.is-dimmed {
   fill: transparent;
   stroke: transparent;
-  stroke-width: 0.9;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  stroke-opacity: 1;
-}
-
-.style-realistic-regions .muscle-region:hover,
-.style-realistic-regions .muscle-region.is-hovered {
-  fill: rgba(244, 63, 94, 0.24);
-  stroke: rgba(225, 29, 72, 0.52);
-  stroke-width: 1;
-  stroke-opacity: 1;
-}
-
-.style-realistic-regions .muscle-region.is-selected {
-  fill: rgba(225, 29, 72, 0.42);
-  stroke: rgba(190, 18, 60, 0.62);
-  stroke-width: 1.05;
-  stroke-opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.56));
-}
-
-/* Simple mode in realistic view: merge sibling sub-bundles organically without internal grid lines */
-.style-realistic-regions.mode-simple-group .muscle-region:hover,
-.style-realistic-regions.mode-simple-group .muscle-region.is-hovered {
-  fill: rgba(244, 63, 94, 0.22);
-  stroke: rgba(244, 63, 94, 0.24);
-  stroke-width: 0.6;
-  stroke-opacity: 0.85;
-}
-
-.style-realistic-regions.mode-simple-group .muscle-region.is-selected {
-  fill: rgba(225, 29, 72, 0.4);
-  stroke: rgba(225, 29, 72, 0.26);
-  stroke-width: 0.65;
-  stroke-opacity: 0.85;
-  filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.54));
-}
-
-.style-realistic-regions .muscle-region.role-primary {
-  fill: rgba(225, 29, 72, 0.46);
-  stroke: rgba(190, 18, 60, 0.68);
-  stroke-width: 1.05;
-  stroke-opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.6));
-}
-
-.style-realistic-regions .muscle-region.role-secondary {
-  fill: rgba(245, 158, 11, 0.45);
-  stroke: rgba(180, 83, 9, 0.65);
-  stroke-width: 1;
-  stroke-opacity: 1;
-  filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.5));
-}
-
-.style-realistic-regions .muscle-region.role-stabilizer {
-  fill: rgba(14, 165, 233, 0.44);
-  stroke: rgba(3, 105, 161, 0.65);
-  stroke-width: 1;
-  stroke-opacity: 1;
-  filter: drop-shadow(0 0 5px rgba(14, 165, 233, 0.48));
-}
-
-.style-realistic-regions .muscle-region.is-dimmed {
-  fill: rgba(15, 23, 42, 0.14);
-  stroke: transparent;
+  stroke-width: 0;
+  filter: none;
   opacity: 1;
 }
 
-[data-theme='dark'] .style-realistic-regions .muscle-region.is-selected,
-[data-theme='dark'] .style-realistic-regions .muscle-region.role-primary {
-  stroke: rgba(251, 113, 133, 0.62);
-}
-
-[data-theme='dark'] .style-realistic-regions.mode-simple-group .muscle-region.is-selected {
-  stroke: rgba(244, 63, 94, 0.28);
-}
-
-[data-theme='dark'] .style-realistic-regions .muscle-region.role-secondary {
-  stroke: rgba(252, 211, 77, 0.6);
-}
-
-[data-theme='dark'] .style-realistic-regions .muscle-region.role-stabilizer {
-  stroke: rgba(56, 189, 248, 0.6);
+.style-realistic-regions .muscle-region.muscle-region:focus-visible,
+.style-realistic-regions.mode-simple-group .muscle-region.muscle-region:focus-visible {
+  outline: none;
+  stroke: var(--accent-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
 }
 
 .svg-floating-tooltip {

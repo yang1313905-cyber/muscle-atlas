@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import maskFrontPng from '../../assets/anatomy/muscle-mask-front.png';
+import maskBackPng from '../../assets/anatomy/muscle-mask-back.png';
 import { ANATOMY_REGIONS, ANATOMY_VIEWBOX, BODY_SILHOUETTE_PATH, mirrorSvgPathX } from '../svgPaths';
 import { REALISTIC_ANATOMY_REGIONS } from '../realisticSvgPaths';
 import { getDetailedMuscles, getSimpleGroups } from '../../core/engine';
@@ -146,5 +148,12 @@ describe('SVG Anatomy Helpers & Separation', () => {
       if (r.d !== schematicD) distinctCount += 1;
     }
     expect(distinctCount).toBe(realisticAll.length);
+  });
+
+  it('ships pixel-exact muscle-fiber mask PNG assets for both front and back views', () => {
+    expect(typeof maskFrontPng).toBe('string');
+    expect(maskFrontPng).toContain('muscle-mask-front');
+    expect(typeof maskBackPng).toBe('string');
+    expect(maskBackPng).toContain('muscle-mask-back');
   });
 });
