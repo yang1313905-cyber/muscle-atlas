@@ -57,7 +57,10 @@ const setting = {
   es6: true,
   es7: true,
   minify: true,
+  minifyWXSS: true,
+  minifyWXML: true,
   autoPrefixWXSS: true,
+  ignoreUploadUnusedFiles: false,
 };
 
 if (mode === 'preview') {

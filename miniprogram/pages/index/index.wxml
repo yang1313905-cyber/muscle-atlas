@@ -109,8 +109,8 @@
       theme="{{theme}}"
       selection="{{selection}}"
       heatmap="{{activeHeatmap}}"
-      simpleGroups="{{simpleGroups}}"
-      detailedMuscles="{{detailedMuscles}}"
+      simple-groups="{{simpleGroups}}"
+      detailed-muscles="{{detailedMuscles}}"
       bind:viewchange="onBodyViewChange"
       bind:selectsimple="onSelectSimple"
       bind:selectdetailed="onSelectDetailed"
@@ -263,7 +263,7 @@
 
           <!-- Optional On-Demand Canvas 2D Pose Preview (Top #1 auto-open, others toggleable for 60fps iOS stability) -->
           <view class="pose-holder" wx:if="{{item.showPose}}">
-            <pose-canvas exerciseId="{{item.id}}" theme="{{theme}}" />
+            <pose-canvas exercise-id="{{item.id}}" theme="{{theme}}" />
           </view>
 
           <view class="action-row">
@@ -396,7 +396,7 @@
           <text class="ex-why">{{item.whyEffective}}</text>
 
           <view class="pose-holder" wx:if="{{item.showPose}}">
-            <pose-canvas exerciseId="{{item.id}}" theme="{{theme}}" />
+            <pose-canvas exercise-id="{{item.id}}" theme="{{theme}}" />
           </view>
 
           <view class="action-row">

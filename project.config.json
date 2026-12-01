@@ -14,7 +14,7 @@
     "compileHotReLoad": true,
     "minifyWXSS": true,
     "minifyWXML": true,
-    "ignoreUploadUnusedFiles": true
+    "ignoreUploadUnusedFiles": false
   },
   "packOptions": {
     "ignore": [

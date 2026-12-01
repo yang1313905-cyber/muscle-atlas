@@ -58,6 +58,30 @@ for (const rel of requiredAssets) {
   assert.ok(fs.statSync(full).size > 1024, `Asset unexpectedly empty: ${rel}`);
 }
 
+// 1b. Guard: project.config.json must not strip dynamically loaded Canvas PNGs
+const projCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'project.config.json'), 'utf8'));
+assert.equal(
+  projCfg.setting?.ignoreUploadUnusedFiles,
+  false,
+  'project.config.json must set setting.ignoreUploadUnusedFiles=false so dynamic Canvas PNG assets are preserved',
+);
+
+// 1c. Guard: Custom component attributes in WXML must use kebab-case (never camelCase)
+const indexWxml = fs.readFileSync(path.join(MP, 'pages/index/index.wxml'), 'utf8');
+for (const tag of ['body-map', 'pose-canvas']) {
+  const matches = indexWxml.match(new RegExp(`<${tag}\\b[\\s\\S]*?\\/?>`, 'g')) || [];
+  assert.ok(matches.length > 0, `Expected <${tag}> usage in index.wxml`);
+  for (const snippet of matches) {
+    const attrs = [...snippet.matchAll(/\s([a-zA-Z0-9_:-]+)=/g)].map((m) => m[1]);
+    for (const attr of attrs) {
+      assert.ok(
+        !/[A-Z]/.test(attr),
+        `WXML custom component <${tag}> uses camelCase attribute "${attr}"; convert to kebab-case`,
+      );
+    }
+  }
+}
+
 // 2. Verify CJS bundles directly
 const core = loadMpModule(path.join(MP, 'lib/core.js'));
 const anatomy = loadMpModule(path.join(MP, 'lib/anatomy.js'));
@@ -129,9 +153,31 @@ globalThis.wx = {
     if (clipboardFailMode) arg.fail && arg.fail({ errMsg: 'privacy scope missing' });
     else arg.success && arg.success({});
   },
+  getImageInfo: (arg) => {
+    wxCalls.push(['getImageInfo', arg.src]);
+    arg.success && arg.success({ path: `wxfile://tmp${arg.src}`, width: 420, height: 840 });
+  },
   createOffscreenCanvas: () => {
     const octx = createMockCtx();
-    return { width: 720, height: 1440, getContext: () => octx, _ctx: octx };
+    let createdImages = 0;
+    return {
+      width: 720,
+      height: 1440,
+      getContext: () => octx,
+      _ctx: octx,
+      _getCreatedImages: () => createdImages,
+      createImage() {
+        createdImages += 1;
+        const img = { onload: null, onerror: null };
+        Object.defineProperty(img, 'src', {
+          set(val) {
+            img._src = val;
+            if (typeof img.onload === 'function') img.onload();
+          },
+        });
+        return img;
+      },
+    };
   },
 };
 
@@ -281,6 +327,12 @@ const bodyMap = {
 
 bodyMapDef.lifetimes.ready.call(bodyMap);
 bodyMap.drawCanvas();
+// Verify images were resolved via wx.getImageInfo and created on the offscreen canvas!
+assert.equal(bodyMap._offscreen._getCreatedImages(), 4, 'Expected 4 anatomy PNGs created via offscreen.createImage()');
+assert.ok(
+  wxCalls.some(([fn, src]) => fn === 'getImageInfo' && src === '/assets/anatomy/anatomy-front.png'),
+  'Expected wx.getImageInfo pre-resolution for iOS Canvas 2D compatibility',
+);
 // Verify realistic pass clipped desaturated base back with destination-in!
 const offOps = bodyMap._offscreen._ctx.ops;
 assert.ok(offOps.includes('fillRect:saturation'), 'Realistic pass must desaturate base');
@@ -318,6 +370,26 @@ assert.deepEqual(bodyEvents[bodyEvents.length - 1], ['selectdetailed', { id: 'la
 // Test schematic draw too
 bodyMap.onSetStyle({ currentTarget: { dataset: { style: 'schematic' } } });
 bodyMap.drawCanvas();
+assert.equal(bodyMap._lastRenderedStyle, 'schematic');
+
+// Test fallback click consistency: when realistic images are missing, draw falls back to schematic and tap uses schematic geometry
+bodyMap.data.visualStyle = 'realistic';
+bodyMap._images = {};
+bodyMap.properties.view = 'front';
+bodyMap.properties.mode = 'detailed';
+bodyMap.drawCanvas();
+assert.equal(bodyMap._lastRenderedStyle, 'schematic');
+const schematicTrapAnchor = anatomy.getMuscleAnchor('front', 'schematic', 'trap_upper');
+assert.ok(schematicTrapAnchor);
+bodyMap.onCanvasTap({
+  changedTouches: [
+    {
+      clientX: 80 + (schematicTrapAnchor.x / 360) * 224,
+      clientY: 120 + (schematicTrapAnchor.y / 720) * 448,
+    },
+  ],
+});
+assert.deepEqual(bodyEvents[bodyEvents.length - 1], ['selectdetailed', { id: 'trap_upper' }]);
 
 // 6. Drive pose-canvas Component across an arc-arrow exercise
 const poseDef = capturedComponents[1];

@@ -82,21 +82,46 @@ Component({
     },
 
     preloadImages() {
-      if (!this._canvas) return;
+      const imgHost =
+        this._offscreen && typeof this._offscreen.createImage === 'function'
+          ? this._offscreen
+          : this._canvas;
+      if (!imgHost || typeof imgHost.createImage !== 'function') return;
+
       const entries = [
         ['front', '/assets/anatomy/anatomy-front.png'],
         ['back', '/assets/anatomy/anatomy-back.png'],
         ['mask_front', '/assets/anatomy/muscle-mask-front.png'],
         ['mask_back', '/assets/anatomy/muscle-mask-back.png'],
       ];
-      entries.forEach(([key, src]) => {
-        const img = this._canvas.createImage();
+
+      const mountImage = (key, resolvedSrc, fallbackSrc) => {
+        if (this._destroyed) return;
+        const img = imgHost.createImage();
         img.onload = () => {
           if (this._destroyed) return;
           this._images[key] = img;
           this.scheduleDraw();
         };
-        img.src = src;
+        img.onerror = () => {
+          if (this._destroyed) return;
+          if (fallbackSrc && fallbackSrc !== resolvedSrc) {
+            mountImage(key, fallbackSrc, null);
+          }
+        };
+        img.src = resolvedSrc;
+      };
+
+      entries.forEach(([key, src]) => {
+        if (typeof wx.getImageInfo === 'function') {
+          wx.getImageInfo({
+            src,
+            success: (info) => mountImage(key, (info && info.path) || src, src),
+            fail: () => mountImage(key, src, null),
+          });
+        } else {
+          mountImage(key, src, null);
+        }
       });
     },
 
@@ -203,26 +228,32 @@ Component({
       const maskImg = this._images && this._images[`mask_${view}`];
 
       if (visualStyle === 'realistic' && baseImg && maskImg && this._offscreen && this._offCtx) {
-        anatomy.drawRealisticBodyMap(ctx, {
-          view,
-          mode,
-          theme,
-          selection,
-          heatmap,
-          baseImage: baseImg,
-          maskImage: maskImg,
-          offscreenCanvas: this._offscreen,
-          offscreenCtx: this._offCtx,
-        });
-      } else {
-        anatomy.drawSchematicBodyMap(ctx, {
-          view,
-          mode,
-          theme,
-          selection,
-          heatmap,
-        });
+        try {
+          anatomy.drawRealisticBodyMap(ctx, {
+            view,
+            mode,
+            theme,
+            selection,
+            heatmap,
+            baseImage: baseImg,
+            maskImage: maskImg,
+            offscreenCanvas: this._offscreen,
+            offscreenCtx: this._offCtx,
+          });
+          this._lastRenderedStyle = 'realistic';
+          return;
+        } catch {
+          // Graceful fallback to schematic rendering if offscreen drawImage fails on legacy clients
+        }
       }
+      this._lastRenderedStyle = 'schematic';
+      anatomy.drawSchematicBodyMap(ctx, {
+        view,
+        mode,
+        theme,
+        selection,
+        heatmap,
+      });
     },
 
     onCanvasTap(e) {
@@ -253,7 +284,8 @@ Component({
 
         const vx = (relX / rect.width) * 360;
         const vy = (relY / rect.height) * 720;
-        const hit = anatomy.hitTestAnatomyPoint(this.properties.view, this.data.visualStyle, vx, vy);
+        const activeStyle = this._lastRenderedStyle || this.data.visualStyle;
+        const hit = anatomy.hitTestAnatomyPoint(this.properties.view, activeStyle, vx, vy);
         if (!hit) return;
 
         try {
