@@ -1,0 +1,350 @@
+#!/usr/bin/env node
+/**
+ * End-to-end headless runtime smoke test for the built WeChat Mini Program (`miniprogram/`).
+ * Verifies JSON configs, bundled CJS modules, Page/Component lifecycles, all 14 groups & 37 muscles,
+ * search, heatmap, Canvas 2D draw passes (realistic + schematic + pose), and scrolled tap hit-testing.
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const ROOT = process.cwd();
+const MP = path.join(ROOT, 'miniprogram');
+
+const cjsCache = new Map();
+function loadMpModule(filePath, sandboxGlobals = {}) {
+  const abs = filePath.endsWith('.js') ? filePath : `${filePath}.js`;
+  if (cjsCache.has(abs)) return cjsCache.get(abs).exports;
+  const mod = { exports: {} };
+  cjsCache.set(abs, mod);
+  const code = fs.readFileSync(abs, 'utf8');
+  const dir = path.dirname(abs);
+  const localRequire = (spec) => loadMpModule(path.resolve(dir, spec), sandboxGlobals);
+  const wrapper = new vm.Script(`(function(exports, require, module, __filename, __dirname) {\n${code}\n})`, {
+    filename: abs,
+  });
+  const fn = wrapper.runInThisContext();
+  fn(mod.exports, localRequire, mod, abs, dir);
+  return mod.exports;
+}
+
+// 1. Validate all JSON manifests and required files/assets exist
+const jsonFiles = [
+  path.join(ROOT, 'project.config.json'),
+  path.join(MP, 'app.json'),
+  path.join(MP, 'sitemap.json'),
+  path.join(MP, 'pages/index/index.json'),
+  path.join(MP, 'components/body-map/body-map.json'),
+  path.join(MP, 'components/pose-canvas/pose-canvas.json'),
+];
+for (const f of jsonFiles) {
+  assert.ok(fs.existsSync(f), `Missing JSON file: ${f}`);
+  JSON.parse(fs.readFileSync(f, 'utf8'));
+}
+
+const requiredAssets = [
+  'lib/core.js',
+  'lib/anatomy.js',
+  'assets/anatomy/anatomy-front.png',
+  'assets/anatomy/anatomy-back.png',
+  'assets/anatomy/muscle-mask-front.png',
+  'assets/anatomy/muscle-mask-back.png',
+];
+for (const rel of requiredAssets) {
+  const full = path.join(MP, rel);
+  assert.ok(fs.existsSync(full), `Missing Mini Program build asset: ${rel}`);
+  assert.ok(fs.statSync(full).size > 1024, `Asset unexpectedly empty: ${rel}`);
+}
+
+// 2. Verify CJS bundles directly
+const core = loadMpModule(path.join(MP, 'lib/core.js'));
+const anatomy = loadMpModule(path.join(MP, 'lib/anatomy.js'));
+assert.deepEqual(core.validateDataIntegrity(), []);
+assert.equal(core.getSimpleGroups().length, 14);
+assert.equal(core.getDetailedMuscles().length, 37);
+
+// 3. Create mock WeChat runtime to execute app.js, index.js, body-map.js, pose-canvas.js
+let capturedPageDef = null;
+const capturedComponents = [];
+let clipboardFailMode = false;
+const wxCalls = [];
+
+function createMockCtx() {
+  const ops = [];
+  return {
+    ops,
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    lineCap: 'butt',
+    lineJoin: 'miter',
+    globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    shadowColor: '',
+    shadowBlur: 0,
+    shadowOffsetX: 0,
+    shadowOffsetY: 0,
+    setTransform() {},
+    save() { ops.push('save'); },
+    restore() { ops.push('restore'); },
+    clearRect() { ops.push('clearRect'); },
+    fillRect() { ops.push(`fillRect:${this.globalCompositeOperation}`); },
+    translate() {},
+    rotate() {},
+    beginPath() {},
+    closePath() {},
+    moveTo() {},
+    lineTo() {},
+    bezierCurveTo() {},
+    quadraticCurveTo() {},
+    arc() {},
+    fill() { ops.push('fill'); },
+    stroke() { ops.push('stroke'); },
+    setLineDash() {},
+    createLinearGradient() { return { addColorStop() {} }; },
+    drawImage() { ops.push(`drawImage:${this.globalCompositeOperation}`); },
+  };
+}
+
+globalThis.App = (def) => {
+  if (typeof def.onLaunch === 'function') def.onLaunch();
+};
+globalThis.Page = (def) => {
+  capturedPageDef = def;
+};
+globalThis.Component = (def) => {
+  capturedComponents.push(def);
+};
+globalThis.wx = {
+  getWindowInfo: () => ({ pixelRatio: 2, windowWidth: 390, windowHeight: 844 }),
+  setNavigationBarColor: (arg) => wxCalls.push(['setNavigationBarColor', arg.backgroundColor]),
+  setBackgroundColor: (arg) => wxCalls.push(['setBackgroundColor', arg.backgroundColor]),
+  pageScrollTo: (arg) => wxCalls.push(['pageScrollTo', arg.selector]),
+  vibrateShort: () => wxCalls.push(['vibrateShort']),
+  showToast: (arg) => wxCalls.push(['showToast', arg.title]),
+  setClipboardData: (arg) => {
+    wxCalls.push(['setClipboardData', arg.data]);
+    if (clipboardFailMode) arg.fail && arg.fail({ errMsg: 'privacy scope missing' });
+    else arg.success && arg.success({});
+  },
+  createOffscreenCanvas: () => {
+    const octx = createMockCtx();
+    return { width: 720, height: 1440, getContext: () => octx, _ctx: octx };
+  },
+};
+
+loadMpModule(path.join(MP, 'app.js'));
+loadMpModule(path.join(MP, 'pages/index/index.js'));
+loadMpModule(path.join(MP, 'components/body-map/body-map.js'));
+loadMpModule(path.join(MP, 'components/pose-canvas/pose-canvas.js'));
+
+assert.ok(capturedPageDef, 'Page() was not registered');
+assert.equal(capturedComponents.length, 2, 'Expected 2 Component() registrations');
+
+// 4. Instantiate and drive index Page through EVERY muscle, mode, search, tab, heatmap & fallback path
+function instantiatePage(def) {
+  const inst = {
+    ...def,
+    data: JSON.parse(JSON.stringify(def.data)),
+    setData(patch) {
+      Object.assign(this.data, patch);
+    },
+  };
+  return inst;
+}
+
+const page = instantiatePage(capturedPageDef);
+page.onLoad();
+assert.equal(page.data.detailTitleZh, '胸肌');
+assert.ok(page.data.bestCards.length > 0);
+assert.equal(page.data.bestCards[0].showPose, true);
+assert.ok(page.onShareAppMessage().title.includes('胸肌'));
+assert.ok(page.onShareTimeline().title.includes('胸肌'));
+
+// Visit ALL 14 simple groups
+for (const g of page.data.simpleGroups) {
+  page.onSelectSimple({ detail: { id: g.id } });
+  assert.equal(page.data.selection.id, g.id);
+  assert.ok(page.data.bestCards.length >= 1, `No bestCards for group ${g.id}`);
+  assert.ok(page.data.stretchCards.length >= 1, `No stretches for group ${g.id}`);
+}
+
+// Visit ALL 37 detailed muscles
+for (const m of page.data.detailedMuscles) {
+  page.onSelectDetailed({ detail: { id: m.id } });
+  assert.equal(page.data.selection.id, m.id);
+  assert.ok(page.data.bestCards.length >= 2, `Expected >=2 bestCards for muscle ${m.id}`);
+  assert.ok(page.data.jointActionCards.length >= 1, `Expected >=1 jointAction for muscle ${m.id}`);
+}
+
+// Mode toggle, theme toggle, search, heatmap, clipboard success & privacy-denied fallback
+page.onToggleTheme();
+assert.equal(page.data.theme, 'dark');
+page.onSwitchMode({ currentTarget: { dataset: { mode: 'simple' } } });
+assert.equal(page.data.mode, 'simple');
+
+page.onSearchInput({ detail: { value: '卧推' } });
+assert.ok(page.data.searchOpen && page.data.searchExercises.length > 0);
+const exId = page.data.searchExercises[0].id;
+page.onPickSearchExercise({ currentTarget: { dataset: { id: exId } } });
+assert.equal(page.data.heatmapExerciseId, exId);
+assert.ok(page.data.activeHeatmap);
+
+const firstCard = page.data.bestCards[0];
+clipboardFailMode = false;
+page.onCopyVideoQuery({
+  currentTarget: { dataset: { query: firstCard.videoQuery, key: firstCard.cardKey } },
+});
+clipboardFailMode = true;
+page.onCopyVideoQuery({
+  currentTarget: { dataset: { query: firstCard.videoQuery, key: firstCard.cardKey } },
+});
+assert.equal(page.data.bestCards[0].expanded, true, 'Privacy-fail fallback must expand selectable keyword');
+
+// Joint tag jump
+const linkedTag = page.data.jointActionCards
+  .flatMap((c) => c.tags)
+  .find((t) => t.kind === 'linked');
+assert.ok(linkedTag, 'Expected at least one clickable linked joint tag');
+page.onTapJointTag({
+  currentTarget: {
+    dataset: {
+      kind: linkedTag.kind,
+      targetmode: linkedTag.targetMode,
+      targetid: linkedTag.targetId,
+    },
+  },
+});
+assert.equal(page.data.heatmapExerciseId, null);
+
+// 5. Drive body-map Component Canvas 2D draw + scrolled tap hit-test
+const bodyMapDef = capturedComponents[0];
+const mockMainCtx = createMockCtx();
+const mockCanvas = {
+  width: 0,
+  height: 0,
+  getContext: () => mockMainCtx,
+  createImage() {
+    const img = { onload: null };
+    Object.defineProperty(img, 'src', {
+      set() {
+        if (typeof img.onload === 'function') img.onload();
+      },
+    });
+    return img;
+  },
+};
+
+const bodyEvents = [];
+const bodyMap = {
+  properties: {
+    mode: 'simple',
+    view: 'front',
+    theme: 'light',
+    selection: { mode: 'simple', id: 'chest' },
+    heatmap: null,
+    simpleGroups: page.data.simpleGroups,
+    detailedMuscles: page.data.detailedMuscles,
+  },
+  data: JSON.parse(JSON.stringify(bodyMapDef.data)),
+  setData(patch) { Object.assign(this.data, patch); },
+  triggerEvent(name, detail) { bodyEvents.push([name, detail]); },
+  createSelectorQuery() {
+    const tasks = [];
+    const q = {
+      select(sel) {
+        return {
+          fields() { tasks.push({ type: 'node', sel }); return q; },
+          boundingClientRect() { tasks.push({ type: 'rect', sel }); return q; },
+        };
+      },
+      selectViewport() {
+        return {
+          scrollOffset() { tasks.push({ type: 'viewport' }); return q; },
+        };
+      },
+      exec(cb) {
+        const res = tasks.map((t) => {
+          if (t.type === 'node') return { node: mockCanvas, width: 224, height: 448 };
+          if (t.type === 'rect') return { left: 80, top: 120, width: 224, height: 448 };
+          return { scrollLeft: 0, scrollTop: 320 };
+        });
+        cb(res);
+      },
+    };
+    return q;
+  },
+  ...bodyMapDef.methods,
+};
+
+bodyMapDef.lifetimes.ready.call(bodyMap);
+bodyMap.drawCanvas();
+// Verify realistic pass clipped desaturated base back with destination-in!
+const offOps = bodyMap._offscreen._ctx.ops;
+assert.ok(offOps.includes('fillRect:saturation'), 'Realistic pass must desaturate base');
+assert.ok(offOps.includes('drawImage:destination-in'), 'Realistic pass must clip alpha with destination-in');
+
+// Test scrolled tap hit-test on chest anchor
+const chestAnchor = anatomy.getMuscleAnchor('front', 'realistic', 'pec_middle');
+assert.ok(chestAnchor);
+bodyMap.onCanvasTap({
+  changedTouches: [
+    {
+      clientX: 80 + (chestAnchor.x / 360) * 224,
+      clientY: 120 + (chestAnchor.y / 720) * 448,
+    },
+  ],
+  detail: { x: 9999, y: 9999 }, // intentionally mismatched page coords to verify viewport clientX/Y takes precedence
+});
+assert.deepEqual(bodyEvents[bodyEvents.length - 1], ['selectsimple', { id: 'chest' }]);
+
+// Also verify back view detailed mode hit-test on latissimus_dorsi
+bodyMap.properties.view = 'back';
+bodyMap.properties.mode = 'detailed';
+const latAnchor = anatomy.getMuscleAnchor('back', 'realistic', 'latissimus_dorsi');
+assert.ok(latAnchor);
+bodyMap.onCanvasTap({
+  changedTouches: [
+    {
+      clientX: 80 + (latAnchor.x / 360) * 224,
+      clientY: 120 + (latAnchor.y / 720) * 448,
+    },
+  ],
+});
+assert.deepEqual(bodyEvents[bodyEvents.length - 1], ['selectdetailed', { id: 'latissimus_dorsi' }]);
+
+// Test schematic draw too
+bodyMap.onSetStyle({ currentTarget: { dataset: { style: 'schematic' } } });
+bodyMap.drawCanvas();
+
+// 6. Drive pose-canvas Component across an arc-arrow exercise
+const poseDef = capturedComponents[1];
+const poseCtx = createMockCtx();
+const poseComp = {
+  properties: { exerciseId: 'cable_fly_mid', theme: 'light' },
+  data: JSON.parse(JSON.stringify(poseDef.data)),
+  setData(patch) { Object.assign(this.data, patch); },
+  createSelectorQuery() {
+    return {
+      select() {
+        return {
+          fields() {
+            return {
+              exec(cb) {
+                cb([{ node: { width: 0, height: 0, getContext: () => poseCtx } }]);
+              },
+            };
+          },
+        };
+      },
+    };
+  },
+  ...poseDef.methods,
+};
+poseDef.lifetimes.attached.call(poseComp);
+poseDef.lifetimes.ready.call(poseComp);
+assert.ok(poseCtx.ops.length > 5, 'Pose canvas must emit draw operations');
+
+console.log('PASS: Mini Program runtime E2E smoke test succeeded (14 groups, 37 muscles, search, heatmap, Canvas 2D realistic/schematic/pose, scrolled tap hit-testing).');

@@ -1,0 +1,594 @@
+<view class="page-root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- Top Brand & Mode Header -->
+  <view class="header-card">
+    <view class="header-top">
+      <view class="brand-left">
+        <view class="brand-logo">肌</view>
+        <view class="brand-text">
+          <text class="brand-title">肌图志 · Muscle Atlas</text>
+          <text class="brand-sub">点肌肉查动作 · {{stats.simpleGroupCount}}大部位 / {{stats.detailedMuscleCount}}块肌</text>
+        </view>
+      </view>
+      <view class="theme-btn" bindtap="onToggleTheme">
+        <text>{{theme === 'dark' ? '☀ 浅色' : '☾ 深色'}}</text>
+      </view>
+    </view>
+
+    <!-- Simple vs Detailed Mode Switch -->
+    <view class="mode-switch">
+      <view
+        class="mode-btn {{mode === 'simple' ? 'active' : ''}}"
+        bindtap="onSwitchMode"
+        data-mode="simple"
+      >
+        <text>小白精简</text>
+        <text class="mode-count">{{stats.simpleGroupCount}}部位</text>
+      </view>
+      <view
+        class="mode-btn {{mode === 'detailed' ? 'active' : ''}}"
+        bindtap="onSwitchMode"
+        data-mode="detailed"
+      >
+        <text>专业细分</text>
+        <text class="mode-count">{{stats.detailedMuscleCount}}块肌</text>
+      </view>
+    </view>
+
+    <!-- Global Search Input -->
+    <view class="search-wrap">
+      <view class="search-box">
+        <text class="search-icon">🔍</text>
+        <input
+          class="search-input"
+          value="{{searchQuery}}"
+          placeholder="搜肌肉或动作：上胸、股内侧肌、卧推、引体..."
+          placeholder-class="search-placeholder"
+          confirm-type="search"
+          bindinput="onSearchInput"
+          bindfocus="onSearchFocus"
+        />
+        <view wx:if="{{searchQuery}}" class="search-clear" bindtap="onClearSearch">✕</view>
+      </view>
+
+      <!-- Live Search Results Dropdown -->
+      <view class="search-dropdown" wx:if="{{searchOpen && searchQuery}}">
+        <view wx:if="{{!hasSearchHits}}" class="search-empty">
+          未找到与「{{searchQuery}}」匹配的肌肉或动作
+        </view>
+
+        <view wx:if="{{searchGroups.length > 0}}" class="search-sec">
+          <text class="search-sec-title">大部位（小白精简）</text>
+          <view
+            wx:for="{{searchGroups}}"
+            wx:key="id"
+            class="search-item"
+            bindtap="onPickSearchGroup"
+            data-id="{{item.id}}"
+          >
+            <text class="search-item-main">{{item.nameZh}}</text>
+            <text class="search-item-sub">{{item.nameEn}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{searchMuscles.length > 0}}" class="search-sec">
+          <text class="search-sec-title">细分肌群（专业细分）</text>
+          <view
+            wx:for="{{searchMuscles}}"
+            wx:key="id"
+            class="search-item"
+            bindtap="onPickSearchMuscle"
+            data-id="{{item.id}}"
+          >
+            <text class="search-item-main">{{item.nameZh}}</text>
+            <text class="search-item-sub">{{item.shortLabelZh}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{searchExercises.length > 0}}" class="search-sec">
+          <text class="search-sec-title">健身动作（点选开启全身热力图）</text>
+          <view
+            wx:for="{{searchExercises}}"
+            wx:key="id"
+            class="search-item"
+            bindtap="onPickSearchExercise"
+            data-id="{{item.id}}"
+          >
+            <text class="search-item-main">{{item.nameZh}}</text>
+            <text class="search-item-tag">热力图</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Interactive Body Map Stage -->
+  <view id="body-map-anchor" class="section-block">
+    <body-map
+      mode="{{mode}}"
+      view="{{view}}"
+      theme="{{theme}}"
+      selection="{{selection}}"
+      heatmap="{{activeHeatmap}}"
+      simpleGroups="{{simpleGroups}}"
+      detailedMuscles="{{detailedMuscles}}"
+      bind:viewchange="onBodyViewChange"
+      bind:selectsimple="onSelectSimple"
+      bind:selectdetailed="onSelectDetailed"
+      bind:clearheatmap="onClearHeatmap"
+      bind:jumpdetail="onJumpToDetail"
+    />
+  </view>
+
+  <!-- Muscle Detail Card -->
+  <view id="detail-anchor" class="detail-card">
+    <!-- Hero Summary -->
+    <view class="detail-hero">
+      <view class="breadcrumb-row">
+        <text class="mode-tag">{{mode === 'simple' ? '小白精简视图' : '专业细分视图'}}</text>
+        <view
+          wx:if="{{parentGroup}}"
+          class="jump-pill"
+          bindtap="onJumpToParentGroup"
+          data-id="{{parentGroup.id}}"
+        >
+          所属大部位：{{parentGroup.nameZh}} ↗
+        </view>
+        <text class="meta-pill">主攻 {{bestTotalCount}} · 涉及 {{relatedTotalCount}}</text>
+      </view>
+
+      <view class="title-block">
+        <text class="detail-title">{{detailTitleZh}}</text>
+        <text class="detail-en">{{detailSubtitleEn}}</text>
+      </view>
+
+      <text class="detail-summary">{{detailSummary}}</text>
+
+      <!-- Anatomical Subparts (Detailed Mode) -->
+      <view class="chip-strip" wx:if="{{anatomicalSubparts.length > 0}}">
+        <text class="strip-label">标准解剖包含：</text>
+        <text wx:for="{{anatomicalSubparts}}" wx:key="*this" class="meta-pill">{{item}}</text>
+      </view>
+
+      <!-- Drill-Down Submuscles (Simple Mode) -->
+      <view class="chip-strip" wx:if="{{drillDownMuscles.length > 0}}">
+        <text class="strip-label">切到专业细分查看具体肌束：</text>
+        <view
+          wx:for="{{drillDownMuscles}}"
+          wx:key="id"
+          class="jump-pill"
+          bindtap="onDrillDownMuscle"
+          data-id="{{item.id}}"
+        >{{item.shortLabelZh}}</view>
+      </view>
+
+      <!-- Pro Tip -->
+      <view class="protip-box" wx:if="{{detailProTip}}">
+        <text class="protip-icon">💡</text>
+        <text class="protip-text">{{detailProTip}}</text>
+      </view>
+    </view>
+
+    <!-- 3 Section Tabs -->
+    <view class="tabs-bar">
+      <view
+        class="tab-btn {{activeTab === 'exercises' ? 'active' : ''}}"
+        bindtap="onSwitchTab"
+        data-tab="exercises"
+      >
+        <text>锻炼动作</text>
+        <text class="tab-badge">{{relatedTotalCount}}</text>
+      </view>
+      <view
+        class="tab-btn {{activeTab === 'anatomy' ? 'active' : ''}}"
+        bindtap="onSwitchTab"
+        data-tab="anatomy"
+      >
+        <text>解剖功能</text>
+        <text class="tab-badge">{{jointActionCards.length}}</text>
+      </view>
+      <view
+        class="tab-btn {{activeTab === 'stretches' ? 'active' : ''}}"
+        bindtap="onSwitchTab"
+        data-tab="stretches"
+      >
+        <text>练后拉伸</text>
+        <text class="tab-badge">{{stretchCards.length}}</text>
+      </view>
+    </view>
+
+    <!-- TAB 1: EXERCISES -->
+    <view class="detail-body" wx:if="{{activeTab === 'exercises'}}">
+      <!-- Equipment Horizontal Filter -->
+      <scroll-view class="filter-scroll" scroll-x="true" enhanced="true" show-scrollbar="{{false}}">
+        <view class="filter-pills-row">
+          <view
+            wx:for="{{equipmentOptions}}"
+            wx:key="value"
+            class="filter-pill {{filterEquipment === item.value ? 'active' : ''}}"
+            bindtap="onSetEquipment"
+            data-value="{{item.value}}"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+
+      <!-- Mechanics Filter -->
+      <view class="filter-pills-wrap">
+        <view
+          wx:for="{{mechanicsOptions}}"
+          wx:key="value"
+          class="filter-pill {{filterMechanics === item.value ? 'active' : ''}}"
+          bindtap="onSetMechanics"
+          data-value="{{item.value}}"
+        >{{item.label}}</view>
+      </view>
+
+      <!-- Block 1: Best-Fit Primary Exercises -->
+      <view class="sec-head">
+        <text class="sec-title">🏆 最适合的锻炼动作（主攻推荐）</text>
+        <text class="sec-meta">{{bestMetaText}}</text>
+      </view>
+
+      <view wx:if="{{bestCards.length === 0}}" class="empty-box">
+        当前筛选条件下暂无主攻动作，试试切换为「全部器械」或「复合+孤立」。
+      </view>
+
+      <view wx:else class="card-list">
+        <view
+          wx:for="{{bestCards}}"
+          wx:key="cardKey"
+          class="ex-card {{item.isHeatmapActive ? 'is-hm' : ''}}"
+        >
+          <view class="ex-top">
+            <view class="ex-title-wrap">
+              <text class="ex-name">{{item.nameZh}}</text>
+              <text class="ex-en">{{item.nameEn}}</text>
+            </view>
+            <view class="score-wrap">
+              <view class="score-bar">
+                <view class="score-fill" style="width: {{item.effectiveness}}%;" />
+              </view>
+              <text class="score-num">{{item.effectiveness}}</text>
+            </view>
+          </view>
+
+          <view class="badge-row">
+            <text class="role-badge role-{{item.matchedRole}}">{{item.roleLabel}}</text>
+            <text class="meta-pill">{{item.mechanicsLabel}}</text>
+            <text class="meta-pill">{{item.difficultyLabel}}</text>
+            <text wx:for="{{item.equipmentLabels}}" wx:for-item="eq" wx:key="*this" class="meta-pill">{{eq}}</text>
+            <text wx:for="{{item.submuscleLabels}}" wx:for-item="sm" wx:key="*this" class="meta-pill accent-pill">{{sm}}</text>
+          </view>
+
+          <text class="ex-why">{{item.whyEffective}}</text>
+
+          <!-- Optional On-Demand Canvas 2D Pose Preview (Top #1 auto-open, others toggleable for 60fps iOS stability) -->
+          <view class="pose-holder" wx:if="{{item.showPose}}">
+            <pose-canvas exerciseId="{{item.id}}" theme="{{theme}}" />
+          </view>
+
+          <view class="action-row">
+            <view
+              class="act-btn {{item.isHeatmapActive ? 'active' : ''}}"
+              bindtap="onToggleHeatmap"
+              data-id="{{item.id}}"
+            >{{item.isHeatmapActive ? '🔥 已高亮体图' : '🔥 体图热力'}}</view>
+
+            <view
+              class="act-btn {{item.showPose ? 'active' : ''}}"
+              bindtap="onTogglePose"
+              data-key="{{item.cardKey}}"
+            >{{item.showPose ? '收起动图' : '▶ 动图示意'}}</view>
+
+            <view
+              class="act-btn {{item.expanded ? 'active' : ''}}"
+              bindtap="onToggleExpand"
+              data-key="{{item.cardKey}}"
+            >{{item.expanded ? '收起要点' : '要点与避坑'}}</view>
+
+            <view
+              wx:if="{{item.videoQuery}}"
+              class="act-btn"
+              bindtap="onCopyVideoQuery"
+              data-query="{{item.videoQuery}}"
+              data-key="{{item.cardKey}}"
+            >📋 搜B站教学</view>
+          </view>
+
+          <!-- Expanded Guidance Drawer -->
+          <view class="ex-expanded" wx:if="{{item.expanded}}">
+            <view class="exp-line" wx:if="{{item.jointLabelText}}">
+              <text class="exp-k">核心关节活动：</text>
+              <text class="exp-v">{{item.jointLabelText}}</text>
+            </view>
+
+            <view class="exp-line" wx:if="{{item.resistedLabelText}}">
+              <text class="exp-k">等长稳定（对抗）：</text>
+              <text class="exp-v">{{item.resistedLabelText}}</text>
+            </view>
+
+            <view class="exp-block">
+              <text class="exp-k">执行要点：</text>
+              <view class="cue-item" wx:for="{{item.cues}}" wx:for-item="cue" wx:key="*this">
+                <text class="cue-dot">•</text>
+                <text class="cue-text">{{cue}}</text>
+              </view>
+            </view>
+
+            <view class="pitfall-box">
+              <text>⚠ 常见避坑：{{item.pitfall}}</text>
+            </view>
+
+            <view class="exp-block">
+              <text class="exp-k">全身参与肌群：</text>
+              <view class="badge-row" style="margin-top: 8rpx;">
+                <text
+                  wx:for="{{item.allMuscles}}"
+                  wx:for-item="am"
+                  wx:key="muscleId"
+                  class="role-badge role-{{am.role}}"
+                >{{am.label}}</text>
+              </view>
+            </view>
+
+            <view class="bili-box" wx:if="{{item.videoQuery}}">
+              <text class="bili-tip">B站教学搜索词（长按可选中复制）：</text>
+              <text class="bili-keyword" user-select="true">{{item.videoQuery}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view
+          wx:if="{{bestTotalCount > 8}}"
+          class="more-btn"
+          bindtap="onToggleShowAllBest"
+        >
+          {{showAllBest ? '收起部分推荐动作 ▲' : '展开剩余 ' + (bestTotalCount - 8) + ' 个主攻动作（共 ' + bestTotalCount + ' 个）▼'}}
+        </view>
+      </view>
+
+      <!-- Block 2: All Related Exercises -->
+      <view class="sec-head" style="margin-top: 32rpx;">
+        <text class="sec-title">📋 会涉及到这块肌肉的所有动作</text>
+        <text class="sec-meta">主攻 {{roleCounts.primary}} · 协同 {{roleCounts.secondary}} · 稳定 {{roleCounts.stabilizer}}</text>
+      </view>
+
+      <view class="filter-pills-wrap" style="margin-bottom: 18rpx;">
+        <view
+          wx:for="{{roleFilterOptions}}"
+          wx:key="value"
+          class="filter-pill {{relatedRoleFilter === item.value ? 'active' : ''}}"
+          bindtap="onSetRelatedRole"
+          data-value="{{item.value}}"
+        >{{item.label}}</view>
+      </view>
+
+      <view wx:if="{{relatedCards.length === 0}}" class="empty-box">
+        当前条件下暂无该角色分类的动作。
+      </view>
+
+      <view wx:else class="card-list">
+        <view
+          wx:for="{{relatedCards}}"
+          wx:key="cardKey"
+          class="ex-card {{item.isHeatmapActive ? 'is-hm' : ''}}"
+        >
+          <view class="ex-top">
+            <view class="ex-title-wrap">
+              <text class="ex-name">{{item.nameZh}}</text>
+              <text class="ex-en">{{item.nameEn}}</text>
+            </view>
+            <view class="score-wrap">
+              <view class="score-bar">
+                <view class="score-fill" style="width: {{item.effectiveness}}%;" />
+              </view>
+              <text class="score-num">{{item.effectiveness}}</text>
+            </view>
+          </view>
+
+          <view class="badge-row">
+            <text class="role-badge role-{{item.matchedRole}}">{{item.roleLabel}}</text>
+            <text class="meta-pill">{{item.mechanicsLabel}}</text>
+            <text class="meta-pill">{{item.difficultyLabel}}</text>
+            <text wx:for="{{item.equipmentLabels}}" wx:for-item="eq" wx:key="*this" class="meta-pill">{{eq}}</text>
+            <text wx:for="{{item.submuscleLabels}}" wx:for-item="sm" wx:key="*this" class="meta-pill accent-pill">{{sm}}</text>
+          </view>
+
+          <text class="ex-why">{{item.whyEffective}}</text>
+
+          <view class="pose-holder" wx:if="{{item.showPose}}">
+            <pose-canvas exerciseId="{{item.id}}" theme="{{theme}}" />
+          </view>
+
+          <view class="action-row">
+            <view
+              class="act-btn {{item.isHeatmapActive ? 'active' : ''}}"
+              bindtap="onToggleHeatmap"
+              data-id="{{item.id}}"
+            >{{item.isHeatmapActive ? '🔥 已高亮体图' : '🔥 体图热力'}}</view>
+
+            <view
+              class="act-btn {{item.showPose ? 'active' : ''}}"
+              bindtap="onTogglePose"
+              data-key="{{item.cardKey}}"
+            >{{item.showPose ? '收起动图' : '▶ 动图示意'}}</view>
+
+            <view
+              class="act-btn {{item.expanded ? 'active' : ''}}"
+              bindtap="onToggleExpand"
+              data-key="{{item.cardKey}}"
+            >{{item.expanded ? '收起要点' : '要点与避坑'}}</view>
+
+            <view
+              wx:if="{{item.videoQuery}}"
+              class="act-btn"
+              bindtap="onCopyVideoQuery"
+              data-query="{{item.videoQuery}}"
+              data-key="{{item.cardKey}}"
+            >📋 搜B站教学</view>
+          </view>
+
+          <view class="ex-expanded" wx:if="{{item.expanded}}">
+            <view class="exp-line" wx:if="{{item.jointLabelText}}">
+              <text class="exp-k">核心关节活动：</text>
+              <text class="exp-v">{{item.jointLabelText}}</text>
+            </view>
+
+            <view class="exp-line" wx:if="{{item.resistedLabelText}}">
+              <text class="exp-k">等长稳定（对抗）：</text>
+              <text class="exp-v">{{item.resistedLabelText}}</text>
+            </view>
+
+            <view class="exp-block">
+              <text class="exp-k">执行要点：</text>
+              <view class="cue-item" wx:for="{{item.cues}}" wx:for-item="cue" wx:key="*this">
+                <text class="cue-dot">•</text>
+                <text class="cue-text">{{cue}}</text>
+              </view>
+            </view>
+
+            <view class="pitfall-box">
+              <text>⚠ 常见避坑：{{item.pitfall}}</text>
+            </view>
+
+            <view class="exp-block">
+              <text class="exp-k">全身参与肌群：</text>
+              <view class="badge-row" style="margin-top: 8rpx;">
+                <text
+                  wx:for="{{item.allMuscles}}"
+                  wx:for-item="am"
+                  wx:key="muscleId"
+                  class="role-badge role-{{am.role}}"
+                >{{am.label}}</text>
+              </view>
+            </view>
+
+            <view class="bili-box" wx:if="{{item.videoQuery}}">
+              <text class="bili-tip">B站教学搜索词（长按可选中复制）：</text>
+              <text class="bili-keyword" user-select="true">{{item.videoQuery}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view
+          wx:if="{{filteredRelatedTotal > 12}}"
+          class="more-btn"
+          bindtap="onToggleShowAllRelated"
+        >
+          {{showAllRelated ? '收起部分动作列表 ▲' : '展开剩余 ' + (filteredRelatedTotal - 12) + ' 个涉及动作（共 ' + filteredRelatedTotal + ' 个）▼'}}
+        </view>
+      </view>
+    </view>
+
+    <!-- TAB 2: ANATOMY & JOINT ACTIONS -->
+    <view class="detail-body" wx:elif="{{activeTab === 'anatomy'}}">
+      <view class="sec-head">
+        <text class="sec-title">🦴 标准解剖关节活动</text>
+        <text class="sec-meta">共 {{jointActionCards.length}} 项关联关节活动</text>
+      </view>
+
+      <view class="joint-legend">
+        <view class="jl-item"><view class="jl-swatch is-current" /><text>红标 = 当前查看部位</text></view>
+        <view class="jl-item"><view class="jl-swatch is-linked" /><text>实线 = 同属该关节活动的参与肌（点按切换）</text></view>
+        <view class="jl-item"><view class="jl-swatch is-ref" /><text>虚线 = 深层/未单列解剖肌或间接联动注记</text></view>
+      </view>
+
+      <view wx:if="{{jointActionCards.length === 0}}" class="empty-box">
+        暂无记录的关节活动数据。
+      </view>
+
+      <view wx:else class="card-list">
+        <view wx:for="{{jointActionCards}}" wx:key="id" class="joint-card">
+          <view class="joint-top">
+            <text class="joint-title">{{item.title}}</text>
+            <text wx:if="{{item.antagonist}}" class="meta-pill">拮抗：{{item.antagonist}}</text>
+          </view>
+
+          <view class="joint-tags">
+            <view
+              wx:for="{{item.tags}}"
+              wx:for-item="tag"
+              wx:key="key"
+              class="j-tag j-tag-{{tag.kind}}"
+              bindtap="onTapJointTag"
+              data-kind="{{tag.kind}}"
+              data-targetmode="{{tag.targetMode}}"
+              data-targetid="{{tag.targetId}}"
+            >
+              <text>{{tag.label}}</text>
+              <text wx:if="{{tag.kind === 'current'}}" class="j-cur-pill">当前</text>
+            </view>
+          </view>
+
+          <view wx:if="{{item.errataNote}}" class="errata-note">注：{{item.errataNote}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- TAB 3: STRETCHES -->
+    <view class="detail-body" wx:elif="{{activeTab === 'stretches'}}">
+      <view class="sec-head">
+        <text class="sec-title">🧘 推荐练后拉伸动作</text>
+        <text class="sec-meta">区分主拉目标与兼顾辅拉</text>
+      </view>
+
+      <view wx:if="{{stretchCards.length === 0}}" class="empty-box">
+        该细分肌束暂无独立的标准静态拉伸条目，可切回所属大部位查看整体放松方案。
+      </view>
+
+      <view wx:else class="card-list">
+        <view wx:for="{{stretchCards}}" wx:key="id" class="stretch-card">
+          <view class="ex-top">
+            <text class="ex-name">{{item.nameZh}}</text>
+            <view class="badge-row">
+              <text class="stretch-badge {{item.isPrimary ? 'is-primary' : 'is-secondary'}}">
+                {{item.isPrimary ? '主拉目标' : '兼顾辅拉'}}
+              </text>
+              <text class="meta-pill">{{item.sourceLabel}}</text>
+            </view>
+          </view>
+
+          <view class="exp-line">
+            <text class="exp-k">起始姿势：</text>
+            <text class="exp-v">{{item.setup}}</text>
+          </view>
+          <view class="exp-line">
+            <text class="exp-k">拉伸要点：</text>
+            <text class="exp-v">{{item.execution}}</text>
+          </view>
+          <view class="exp-line">
+            <text class="exp-k">益处：</text>
+            <text class="exp-v">{{item.benefit}}</text>
+          </view>
+          <view class="pitfall-box">
+            <text>⚠ 警示：{{item.caution}}</text>
+          </view>
+
+          <view class="dosage-grid">
+            <view class="dosage-cell">
+              <text class="dosage-lvl">初级</text>
+              <text class="dosage-val">{{item.beginner}}</text>
+            </view>
+            <view class="dosage-cell">
+              <text class="dosage-lvl">中级</text>
+              <text class="dosage-val">{{item.intermediate}}</text>
+            </view>
+            <view class="dosage-cell">
+              <text class="dosage-lvl">高级</text>
+              <text class="dosage-val">{{item.advanced}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Compliance & Stats Footer -->
+  <view class="footer-note">
+    <text class="footer-stats">
+      肌图志 Muscle Atlas · {{stats.simpleGroupCount}}大部位 · {{stats.detailedMuscleCount}}块细分肌 · {{stats.exerciseCount}}个动作 · {{stats.jointActionCount}}项关节活动 · {{stats.stretchCount}}个拉伸
+    </text>
+    <text class="footer-disclaimer">
+      科普声明：本小程序仅提供人体肌群解剖与常见力量训练动作科普查询，不构成医疗诊断、治疗或运动康复处方。训练中如感关节刺痛或异常不适，请立即停止并咨询专业医师。
+    </text>
+  </view>
+</view>

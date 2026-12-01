@@ -1,0 +1,25 @@
+{
+  "description": "肌图志 · Muscle Atlas 微信小程序工程配置",
+  "miniprogramRoot": "miniprogram/",
+  "compileType": "miniprogram",
+  "libVersion": "3.3.5",
+  "appid": "touristappid",
+  "projectname": "muscle-atlas-mp",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "compileHotReLoad": true,
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "ignoreUploadUnusedFiles": true
+  },
+  "packOptions": {
+    "ignore": [
+      { "type": "file", "value": ".DS_Store" }
+    ]
+  },
+  "condition": {}
+}

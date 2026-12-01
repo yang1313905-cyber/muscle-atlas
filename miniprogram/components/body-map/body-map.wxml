@@ -1,0 +1,119 @@
+<view class="anatomy-card">
+  <!-- View & Zoom Toolbar -->
+  <view class="stage-toolbar">
+    <view class="seg-tabs">
+      <view
+        class="seg-btn {{view === 'front' ? 'active' : ''}}"
+        bindtap="onSetView"
+        data-view="front"
+      >正面视图</view>
+      <view
+        class="seg-btn {{view === 'back' ? 'active' : ''}}"
+        bindtap="onSetView"
+        data-view="back"
+      >背面视图</view>
+    </view>
+
+    <view class="zoom-group">
+      <view class="tool-btn" bindtap="onFlipView">翻转</view>
+      <view class="tool-btn {{zoomIdx === 0 ? 'disabled' : ''}}" bindtap="onZoomOut">－</view>
+      <view class="tool-btn {{zoomIdx === 2 ? 'disabled' : ''}}" bindtap="onZoomIn">{{zoomLabel}}</view>
+    </view>
+  </view>
+
+  <!-- Visual Style Switch -->
+  <view class="style-bar">
+    <text class="style-label">肌肉可视化模式</text>
+    <view class="seg-tabs style-tabs">
+      <view
+        class="seg-btn {{visualStyle === 'realistic' ? 'active-primary' : ''}}"
+        bindtap="onSetStyle"
+        data-style="realistic"
+      >真实肌理</view>
+      <view
+        class="seg-btn {{visualStyle === 'schematic' ? 'active-primary' : ''}}"
+        bindtap="onSetStyle"
+        data-style="schematic"
+      >简约图谱</view>
+    </view>
+  </view>
+
+  <!-- Active Exercise Heatmap Banner -->
+  <view class="heatmap-banner" wx:if="{{heatmap}}">
+    <view class="heatmap-top">
+      <text class="heatmap-title">热力图：{{heatmap.exercise.nameZh}}（可翻转正背面）</text>
+      <view class="heatmap-exit" bindtap="onClearHeatmap">退出</view>
+    </view>
+    <view class="heatmap-breakdown">
+      <text class="hm-line" wx:if="{{hmPrimary}}">
+        <text class="role-primary">主攻：</text>{{hmPrimary}}
+      </text>
+      <text class="hm-line" wx:if="{{hmSecondary}}">
+        <text class="role-secondary">协同：</text>{{hmSecondary}}
+      </text>
+      <text class="hm-line" wx:if="{{hmStabilizer}}">
+        <text class="role-stabilizer">稳定：</text>{{hmStabilizer}}
+      </text>
+    </view>
+  </view>
+
+  <!-- Interactive Canvas 2D Body Stage -->
+  <scroll-view
+    class="stage-scroll"
+    scroll-x="{{zoomIdx > 0}}"
+    scroll-y="{{zoomIdx > 0}}"
+  >
+    <view
+      class="stage-center"
+      style="min-width: 100%; width: {{zoomIdx > 0 ? canvasW + 24 + 'px' : '100%'}}; min-height: {{stageMinH}}px;"
+    >
+      <canvas
+        id="bodyCanvas"
+        type="2d"
+        class="body-canvas"
+        style="width: {{canvasW}}px; height: {{canvasH}}px;"
+        bindtap="onCanvasTap"
+      />
+    </view>
+  </scroll-view>
+
+  <!-- Legend Row -->
+  <view class="legend-row">
+    <view class="legend-items" wx:if="{{heatmap}}">
+      <view class="legend-item"><view class="dot dot-primary" />主攻</view>
+      <view class="legend-item"><view class="dot dot-secondary" />协同</view>
+      <view class="legend-item"><view class="dot dot-stabilizer" />稳定</view>
+    </view>
+    <view class="legend-items" wx:else>
+      <view class="legend-item"><view class="dot dot-primary" />当前选中</view>
+      <view class="legend-item"><view class="dot dot-idle" />点击任意肌肉查看动作</view>
+    </view>
+    <text class="legend-mode">{{visualStyle === 'realistic' ? '真实肌理' : '简约图谱'}} · {{mode === 'simple' ? '精简' : '细分'}}</text>
+  </view>
+
+  <!-- Jump to Detail CTA -->
+  <view class="jump-bar" bindtap="onJumpDetail">
+    <text class="jump-cur">当前选中：{{selectedLabel}}</text>
+    <text class="jump-cta">查看动作 ↓</text>
+  </view>
+
+  <!-- Quick Muscle Picker Drawer -->
+  <view class="quick-picker">
+    <view class="picker-toggle" bindtap="onTogglePicker">
+      <text>部位直达列表（{{mode === 'simple' ? '14 大部位' : '37 块细分肌'}}）</text>
+      <text class="picker-arrow">{{pickerOpen ? '收起 ▲' : '展开 ▼'}}</text>
+    </view>
+    <view class="picker-grid" wx:if="{{pickerOpen}}">
+      <view
+        wx:for="{{pickerItems}}"
+        wx:key="id"
+        class="picker-chip {{item.chipClass}}"
+        bindtap="onPickChip"
+        data-id="{{item.id}}"
+      >
+        <text>{{item.label}}</text>
+        <text class="chip-role" wx:if="{{item.roleLabel}}">·{{item.roleLabel}}</text>
+      </view>
+    </view>
+  </view>
+</view>

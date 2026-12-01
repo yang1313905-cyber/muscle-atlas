@@ -1,0 +1,39 @@
+.pose-box {
+  width: 192px;
+  border-radius: 18rpx;
+  background: var(--bg-surface);
+  border: 1rpx solid var(--border-subtle);
+  padding: 10rpx 8px 10rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.pose-box.is-playing {
+  border-color: var(--accent-primary-border);
+}
+
+.pose-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 20rpx;
+  color: var(--text-muted);
+}
+
+.pose-play-tag {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.pose-canvas {
+  display: block;
+}
+
+.pose-phase {
+  font-size: 21rpx;
+  font-weight: 600;
+  color: var(--text-secondary);
+}

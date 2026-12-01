@@ -1,0 +1,67 @@
+page {
+  --bg-canvas: #f5f4ef;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #faf9f5;
+  --bg-surface-soft: rgba(15, 23, 42, 0.045);
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --accent-primary: #e11d48;
+  --accent-primary-soft: rgba(225, 29, 72, 0.09);
+  --accent-primary-border: rgba(225, 29, 72, 0.28);
+
+  --accent-secondary: #9a3412;
+  --accent-secondary-soft: rgba(217, 119, 6, 0.13);
+  --accent-secondary-border: rgba(154, 52, 18, 0.34);
+
+  --accent-stabilizer: #0369a1;
+  --accent-stabilizer-soft: rgba(2, 132, 199, 0.11);
+  --accent-stabilizer-border: rgba(3, 105, 161, 0.32);
+
+  --accent-emerald: #047857;
+  --accent-emerald-soft: rgba(5, 150, 105, 0.11);
+
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.theme-dark {
+  --bg-canvas: #0a0e16;
+  --bg-surface: #121826;
+  --bg-surface-elevated: #192234;
+  --bg-surface-soft: rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent-primary: #f43f5e;
+  --accent-primary-soft: rgba(244, 63, 94, 0.16);
+  --accent-primary-border: rgba(244, 63, 94, 0.38);
+
+  --accent-secondary: #f59e0b;
+  --accent-secondary-soft: rgba(245, 158, 11, 0.16);
+  --accent-secondary-border: rgba(245, 158, 11, 0.38);
+
+  --accent-stabilizer: #38bdf8;
+  --accent-stabilizer-soft: rgba(56, 189, 248, 0.16);
+  --accent-stabilizer-border: rgba(56, 189, 248, 0.36);
+
+  --accent-emerald: #34d399;
+  --accent-emerald-soft: rgba(16, 185, 129, 0.16);
+
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+view, text, scroll-view, input {
+  box-sizing: border-box;
+}

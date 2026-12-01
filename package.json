@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:mp": "node scripts/build-miniprogram.mjs",
+    "verify:mp": "node scripts/verify-miniprogram.mjs",
+    "upload:mp": "node scripts/upload-miniprogram.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

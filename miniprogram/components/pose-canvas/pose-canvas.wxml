@@ -1,0 +1,13 @@
+<view class="pose-box {{playing ? 'is-playing' : ''}}" bindtap="onTogglePlay">
+  <view class="pose-top">
+    <text class="pose-view">{{viewTag}}</text>
+    <text class="pose-play-tag">{{playing ? '演示中' : '点此动图'}}</text>
+  </view>
+  <canvas
+    id="poseCanvas"
+    type="2d"
+    class="pose-canvas"
+    style="width: 176px; height: 110px;"
+  />
+  <view class="pose-phase">{{phaseLabel}}</view>
+</view>

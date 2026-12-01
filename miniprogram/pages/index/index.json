@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "body-map": "../../components/body-map/body-map",
+    "pose-canvas": "../../components/pose-canvas/pose-canvas"
+  },
+  "navigationBarTitleText": "肌图志 · 肌肉动作图谱"
+}
