@@ -625,6 +625,18 @@ button {
   mix-blend-mode: multiply;
 }
 
+.realistic-visual-layer.is-rim-lift {
+  filter: drop-shadow(0 2px 4px rgba(159, 18, 57, 0.52));
+  opacity: 0.78;
+}
+
+.realistic-hl-rim {
+  fill: none;
+  stroke: #fda4af;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
 .realistic-hl-path {
   stroke: none;
   transition: fill 0.16s ease, opacity 0.16s ease;
@@ -636,7 +648,7 @@ button {
 
 .realistic-hl-path.is-selected,
 .realistic-hl-path.role-primary {
-  fill: rgba(235, 16, 62, 0.88);
+  fill: rgba(218, 10, 52, 0.94);
 }
 
 .realistic-hl-path.role-secondary {
@@ -720,18 +732,18 @@ button {
   stroke-width: 1.35;
   stroke-linejoin: round;
   cursor: pointer;
+  outline: none;
   transition: fill 0.16s ease, stroke 0.16s ease, opacity 0.16s ease, filter 0.16s ease;
+}
+
+.muscle-region:focus,
+.muscle-region:focus-visible {
+  outline: none;
 }
 
 .mode-simple-group .muscle-region {
   stroke-width: 0.75;
   stroke-opacity: 0.55;
-}
-
-.mode-simple-group .muscle-region.is-selected {
-  stroke: var(--muscle-selected-fill);
-  stroke-width: 0.9;
-  stroke-opacity: 0.7;
 }
 
 .muscle-region:hover,
@@ -741,11 +753,31 @@ button {
   stroke-width: 1.7;
 }
 
+/* Plan C schematic selected state: gradient fill + subtle inner rose rim (lifted outer contour drawn by 2-pass underlay) */
 .muscle-region.is-selected {
   fill: var(--muscle-selected-fill);
-  stroke: var(--muscle-selected-stroke);
-  stroke-width: 1.9;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent-primary) 45%, transparent));
+  stroke: rgba(255, 228, 230, 0.48);
+  stroke-width: 0.8;
+  filter: none;
+}
+
+.mode-simple-group .muscle-region.is-selected {
+  stroke: rgba(255, 228, 230, 0.24);
+  stroke-width: 0.65;
+  stroke-opacity: 1;
+}
+
+/* Keyboard Tab focus hugs the curved muscle path itself — never a rectangular browser focus box */
+.style-schematic-regions .muscle-region:focus-visible {
+  stroke: #be123c;
+  stroke-width: 2.1;
+  stroke-dasharray: 4 2.5;
+}
+
+.style-schematic-regions .muscle-region.is-selected:focus-visible {
+  stroke: #fff1f2;
+  stroke-width: 1.8;
+  stroke-dasharray: 4 2.5;
 }
 
 .muscle-region.role-primary {
@@ -920,8 +952,7 @@ button {
 }
 
 button:focus-visible,
-a:focus-visible,
-.muscle-region:focus-visible {
+a:focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }

@@ -366,6 +366,22 @@ export function BodyMap({
                   </svg>
                 </div>
 
+                {activeSuperficial.some((item) => item.state === 'is-selected' || item.state === 'role-primary') && (
+                  <div className="realistic-visual-layer is-rim-lift" style={maskStyle} aria-hidden="true">
+                    <svg viewBox={`0 0 ${ANATOMY_VIEWBOX.width} ${ANATOMY_VIEWBOX.height}`}>
+                      {activeSuperficial
+                        .filter((item) => item.state === 'is-selected' || item.state === 'role-primary')
+                        .map(({ region }) => (
+                          <path
+                            key={`vis_rim_${region.id}`}
+                            d={region.d}
+                            className="realistic-hl-rim"
+                          />
+                        ))}
+                    </svg>
+                  </div>
+                )}
+
                 {heatmap && activeSuperficial.some((item) => item.state === 'role-secondary' || item.state === 'role-stabilizer') && (
                   <div className="realistic-visual-layer is-color-blend" style={maskStyle} aria-hidden="true">
                     <svg viewBox={`0 0 ${ANATOMY_VIEWBOX.width} ${ANATOMY_VIEWBOX.height}`}>
@@ -407,6 +423,20 @@ export function BodyMap({
             role="group"
             aria-label={`人体${view === 'front' ? '正面' : '背面'}${isRealistic ? '真实肌理' : '简约图谱'}肌肉解剖交互图`}
           >
+            {/* Plan C volumetric gradient & curve-hugging lift shadow (schematic mode) */}
+            {!isRealistic && (
+              <defs>
+                <linearGradient id="schematic-grad-c" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#f43f5e" />
+                  <stop offset="55%" stopColor="#e11d48" />
+                  <stop offset="100%" stopColor="#be123c" />
+                </linearGradient>
+                <filter id="schematic-lift-c" x="-25%" y="-25%" width="150%" height="150%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="3.4" floodColor="#9f1239" floodOpacity="0.42" />
+                </filter>
+              </defs>
+            )}
+
             {/* Base human athletic silhouette (rendered in schematic mode only) */}
             {!isRealistic && (
               <g aria-hidden="true">
@@ -417,6 +447,24 @@ export function BodyMap({
                   strokeWidth="1.5"
                   strokeLinejoin="round"
                 />
+              </g>
+            )}
+
+            {/* Plan C 2-pass curve-hugging rim & lift underlay (hugs exact selected muscle contours, zero rectangular boxes) */}
+            {!isRealistic && !heatmap && (
+              <g aria-hidden="true" pointerEvents="none" filter="url(#schematic-lift-c)">
+                {regions
+                  .filter((r) => isRegionSelected(r))
+                  .map((r) => (
+                    <path
+                      key={`lift_${r.id}`}
+                      d={r.d}
+                      fill="#be123c"
+                      stroke="#fda4af"
+                      strokeWidth="4.2"
+                      strokeLinejoin="round"
+                    />
+                  ))}
               </g>
             )}
 
@@ -452,6 +500,7 @@ export function BodyMap({
                     key={region.id}
                     d={region.d}
                     className={classes.join(' ')}
+                    style={!isRealistic && selected && !heatmap ? { fill: 'url(#schematic-grad-c)' } : undefined}
                     role="button"
                     tabIndex={0}
                     aria-label={getRegionLabel(region)}
