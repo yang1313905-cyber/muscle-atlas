@@ -349,6 +349,9 @@ Component({
     onPickChip(e) {
       const id = e.currentTarget.dataset.id;
       if (!id) return;
+      if (this.data.pickerOpen) {
+        this.setData({ pickerOpen: false });
+      }
       if (this.properties.heatmap) {
         this.triggerEvent('clearheatmap');
       }

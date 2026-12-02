@@ -36,9 +36,7 @@ export function QuickPickerDrawer({
   onSelectSimple,
   onSelectDetailed,
 }: QuickPickerDrawerProps) {
-  const [expanded, setExpanded] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth > 640 : true,
-  );
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <div className="quick-picker">
@@ -49,7 +47,7 @@ export function QuickPickerDrawer({
         aria-expanded={expanded}
       >
         <span>
-          部位直达列表（{mode === 'simple' ? `${simpleGroups.length} 大部位` : `${detailedMuscles.length} 细分肌群`}，防小肌肉误触）
+          部位直达列表（{mode === 'simple' ? `${simpleGroups.length} 大部位` : `${detailedMuscles.length} 细分肌群`}）
         </span>
         {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
       </button>

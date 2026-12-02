@@ -1,4 +1,17 @@
 <view class="anatomy-card">
+  <!-- Editorial Hero Interaction Guide -->
+  <view class="stage-guide">
+    <view class="guide-accent-bar" />
+    <view class="guide-copy">
+      <view class="guide-kicker-row">
+        <view class="guide-pulse-dot" />
+        <text class="guide-kicker">交互式肌肉图谱</text>
+      </view>
+      <text class="guide-headline">点击人体上<text class="guide-em">想训练的肌肉</text></text>
+      <text class="guide-sub">下方即刻查看精选动作 · 解剖功能 · 练后拉伸</text>
+    </view>
+  </view>
+
   <!-- View & Zoom Toolbar -->
   <view class="stage-toolbar">
     <view class="seg-tabs">
@@ -80,7 +93,7 @@
     </view>
     <view class="legend-items" wx:else>
       <view class="legend-item"><view class="dot dot-primary" />当前选中</view>
-      <view class="legend-item"><view class="dot dot-idle" />点击任意肌肉查看动作</view>
+      <view class="legend-item"><view class="dot dot-idle" />轻触切换部位</view>
     </view>
     <text class="legend-mode">{{visualStyle === 'realistic' ? '真实肌理' : '简约图谱'}} · {{mode === 'simple' ? '精简' : '细分'}}</text>
   </view>

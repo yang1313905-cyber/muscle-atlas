@@ -700,6 +700,25 @@ Page({
     this.recomputeView();
   },
 
+  onExplainScore(e) {
+    const score = e && e.currentTarget && e.currentTarget.dataset ? e.currentTarget.dataset.score : '';
+    const scorePrefix = score ? `当前动作评分 ${score} 分。` : '';
+    if (typeof wx.showModal === 'function') {
+      wx.showModal({
+        title: '目标刺激度说明（0–100分）',
+        content: `${scorePrefix}衡量该动作对当前选中肌群的刺激优先级与发力占比，分数越高越适合作为主攻动作；仅作通用训练科普参考。`,
+        showCancel: false,
+        confirmText: '知道了',
+      });
+    } else {
+      wx.showToast({
+        title: '目标刺激度：越高越适合主攻该肌群',
+        icon: 'none',
+        duration: 2400,
+      });
+    }
+  },
+
   onCopyVideoQuery(e) {
     const query = e.currentTarget.dataset.query;
     const key = e.currentTarget.dataset.key;

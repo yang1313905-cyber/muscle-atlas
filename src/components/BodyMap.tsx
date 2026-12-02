@@ -185,6 +185,20 @@ export function BodyMap({
 
   return (
     <section className="anatomy-card" aria-label="交互式人体肌肉结构图">
+      <div className="stage-guide">
+        <span className="stage-guide-bar" aria-hidden="true" />
+        <div className="stage-guide-copy">
+          <div className="stage-guide-kicker">
+            <span className="stage-guide-dot" aria-hidden="true" />
+            <span>交互式肌肉图谱</span>
+          </div>
+          <h2 className="stage-guide-title">
+            点击人体上<span className="stage-guide-em">想训练的肌肉</span>
+          </h2>
+          <p className="stage-guide-sub">即刻查看精选动作 · 关节解剖 · 练后拉伸</p>
+        </div>
+      </div>
+
       <div className="stage-toolbar">
         <div className="view-tabs" role="tablist" aria-label="正背面视角切换">
           <button

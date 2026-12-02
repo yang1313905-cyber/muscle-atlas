@@ -105,6 +105,11 @@ for (const relWxml of [
   }
 }
 
+// 1e. Guard: Editorial body-map guide & explicit score text label exist in WXML
+const bodyMapWxml = fs.readFileSync(path.join(MP, 'components/body-map/body-map.wxml'), 'utf8');
+assert.ok(bodyMapWxml.includes('想训练的肌肉'), 'body-map.wxml must show editorial guide above visualization');
+assert.ok((indexWxml.match(/目标刺激度/g) || []).length >= 2, 'index.wxml must show explicit 目标刺激度 score label on both exercise lists');
+
 // 2. Verify CJS bundles directly
 const core = loadMpModule(path.join(MP, 'lib/core.js'));
 const anatomy = loadMpModule(path.join(MP, 'lib/anatomy.js'));
@@ -172,6 +177,7 @@ globalThis.wx = {
   pageScrollTo: (arg) => wxCalls.push(['pageScrollTo', arg.selector ?? `top:${arg.scrollTop}`]),
   vibrateShort: () => wxCalls.push(['vibrateShort']),
   showToast: (arg) => wxCalls.push(['showToast', arg.title]),
+  showModal: (arg) => wxCalls.push(['showModal', arg.title]),
   setClipboardData: (arg) => {
     wxCalls.push(['setClipboardData', arg.data]);
     if (clipboardFailMode) arg.fail && arg.fail({ errMsg: 'privacy scope missing' });
@@ -327,6 +333,13 @@ assert.ok(wxCalls.some(([fn, val]) => fn === 'pageScrollTo' && val === 'top:0'),
 page.onPageScroll({ scrollTop: 0 });
 assert.equal(page.data.showBackTop, false);
 
+// Score explanation modal handler
+page.onExplainScore({ currentTarget: { dataset: { score: 98 } } });
+assert.ok(
+  wxCalls.some(([fn, title]) => fn === 'showModal' && title.includes('目标刺激度')),
+  'Tapping score box must open 目标刺激度 explanation modal',
+);
+
 // 5. Drive body-map Component Canvas 2D draw + scrolled tap hit-test
 const bodyMapDef = capturedComponents[0];
 const mockMainCtx = createMockCtx();
@@ -388,6 +401,11 @@ const bodyMap = {
 };
 
 bodyMapDef.lifetimes.ready.call(bodyMap);
+assert.equal(bodyMap.data.pickerOpen, false, 'Quick muscle picker list must be collapsed by default');
+bodyMap.onTogglePicker();
+assert.equal(bodyMap.data.pickerOpen, true);
+bodyMap.onPickChip({ currentTarget: { dataset: { id: 'back' } } });
+assert.equal(bodyMap.data.pickerOpen, false, 'Picking a chip must auto-collapse quick picker drawer');
 bodyMap.drawCanvas();
 // Verify images were resolved via wx.getImageInfo and created on the offscreen canvas!
 assert.equal(bodyMap._offscreen._getCreatedImages(), 4, 'Expected 4 anatomy PNGs created via offscreen.createImage()');

@@ -248,11 +248,14 @@
               <text class="ex-name">{{item.nameZh}}</text>
               <text class="ex-en">{{item.nameEn}}</text>
             </view>
-            <view class="score-wrap">
+            <view class="score-box" bindtap="onExplainScore" data-score="{{item.effectiveness}}">
+              <view class="score-head">
+                <text class="score-label">目标刺激度</text>
+                <text class="score-num">{{item.effectiveness}}<text class="score-unit">分</text></text>
+              </view>
               <view class="score-bar">
                 <view class="score-fill" style="width: {{item.effectiveness}}%;" />
               </view>
-              <text class="score-num">{{item.effectiveness}}</text>
             </view>
           </view>
 
@@ -387,11 +390,14 @@
               <text class="ex-name">{{item.nameZh}}</text>
               <text class="ex-en">{{item.nameEn}}</text>
             </view>
-            <view class="score-wrap">
+            <view class="score-box" bindtap="onExplainScore" data-score="{{item.effectiveness}}">
+              <view class="score-head">
+                <text class="score-label">目标刺激度</text>
+                <text class="score-num">{{item.effectiveness}}<text class="score-unit">分</text></text>
+              </view>
               <view class="score-bar">
                 <view class="score-fill" style="width: {{item.effectiveness}}%;" />
               </view>
-              <text class="score-num">{{item.effectiveness}}</text>
             </view>
           </view>
 

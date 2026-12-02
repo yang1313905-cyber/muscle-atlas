@@ -629,11 +629,15 @@ function ExerciseCard({
               {exercise.nameZh}
               <span className="exercise-en">{exercise.nameEn}</span>
             </h4>
-            <div className="score-bar-wrap score-mobile-inline" title={`目标肌刺激优先级：${matchedEffectiveness}/100`}>
+            <div
+              className="score-bar-wrap score-mobile-inline"
+              title={`目标刺激度 ${matchedEffectiveness}/100：衡量该动作对当前选中肌肉的刺激优先级与发力占比参考分`}
+            >
+              <span className="score-label">目标刺激度</span>
               <div className="score-bar">
                 <div className="score-bar-fill" style={{ width: `${matchedEffectiveness}%` }} />
               </div>
-              <span>{matchedEffectiveness}</span>
+              <span className="score-val">{matchedEffectiveness}分</span>
             </div>
           </div>
 
@@ -689,11 +693,15 @@ function ExerciseCard({
 
         <div className="exercise-card-media exercise-area-media">
           <ExercisePosePreview exerciseId={exercise.id} exerciseNameZh={exercise.nameZh} />
-          <div className="score-bar-wrap score-desktop-rail" title={`目标肌刺激优先级：${matchedEffectiveness}/100`}>
+          <div
+            className="score-bar-wrap score-desktop-rail"
+            title={`目标刺激度 ${matchedEffectiveness}/100：衡量该动作对当前选中肌肉的刺激优先级与发力占比参考分`}
+          >
+            <span className="score-label">目标刺激度</span>
             <div className="score-bar">
               <div className="score-bar-fill" style={{ width: `${matchedEffectiveness}%` }} />
             </div>
-            <span>{matchedEffectiveness}</span>
+            <span className="score-val">{matchedEffectiveness}分</span>
           </div>
         </div>
       </div>

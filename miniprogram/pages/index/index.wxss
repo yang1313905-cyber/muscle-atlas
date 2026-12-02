@@ -507,17 +507,37 @@
   margin-top: 2rpx;
 }
 
-.score-wrap {
+.score-box {
   display: flex;
-  align-items: center;
-  gap: 8rpx;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6rpx;
   flex-shrink: 0;
-  padding-top: 6rpx;
+  min-width: 156rpx;
+  padding: 6rpx 12rpx 8rpx;
+  border-radius: 14rpx;
+  background: var(--bg-surface-soft);
+  border: 1rpx solid var(--border-subtle);
+}
+
+.score-head {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8rpx;
+}
+
+.score-label {
+  font-size: 19rpx;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .score-bar {
-  width: 76rpx;
-  height: 10rpx;
+  width: 100%;
+  height: 8rpx;
   border-radius: 999rpx;
   background: var(--border-subtle);
   overflow: hidden;
@@ -530,9 +550,16 @@
 }
 
 .score-num {
-  font-size: 22rpx;
-  font-weight: 700;
+  font-size: 23rpx;
+  font-weight: 800;
   color: var(--accent-primary);
+  line-height: 1;
+}
+
+.score-unit {
+  font-size: 18rpx;
+  font-weight: 600;
+  margin-left: 1rpx;
 }
 
 .badge-row {
