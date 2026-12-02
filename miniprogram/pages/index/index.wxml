@@ -560,6 +560,10 @@
             </view>
           </view>
 
+          <view class="stretch-pose-holder">
+            <stretch-canvas stretch-id="{{item.id}}" theme="{{theme}}" />
+          </view>
+
           <view class="exp-line">
             <text class="exp-k">起始姿势：</text>
             <text class="exp-v">{{item.setup}}</text>

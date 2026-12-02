@@ -871,6 +871,12 @@
   border: 1rpx solid var(--accent-secondary-border);
 }
 
+.stretch-pose-holder {
+  display: flex;
+  justify-content: center;
+  padding: 4rpx 0 6rpx;
+}
+
 .dosage-grid {
   display: flex;
   gap: 10rpx;

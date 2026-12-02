@@ -38,6 +38,7 @@ const jsonFiles = [
   path.join(MP, 'pages/index/index.json'),
   path.join(MP, 'components/body-map/body-map.json'),
   path.join(MP, 'components/pose-canvas/pose-canvas.json'),
+  path.join(MP, 'components/stretch-canvas/stretch-canvas.json'),
 ];
 for (const f of jsonFiles) {
   assert.ok(fs.existsSync(f), `Missing JSON file: ${f}`);
@@ -68,7 +69,7 @@ assert.equal(
 
 // 1c. Guard: Custom component attributes in WXML must use kebab-case (never camelCase)
 const indexWxml = fs.readFileSync(path.join(MP, 'pages/index/index.wxml'), 'utf8');
-for (const tag of ['body-map', 'pose-canvas']) {
+for (const tag of ['body-map', 'pose-canvas', 'stretch-canvas']) {
   const matches = indexWxml.match(new RegExp(`<${tag}\\b[\\s\\S]*?\\/?>`, 'g')) || [];
   assert.ok(matches.length > 0, `Expected <${tag}> usage in index.wxml`);
   for (const snippet of matches) {
@@ -87,7 +88,14 @@ assert.ok(indexWxml.includes('肌图志 · MyoGlyph'), 'Mini Program brand title
 assert.ok(!indexWxml.includes('Muscle Atlas'), 'Mini Program WXML must not retain legacy Muscle Atlas text');
 const appJsonText = fs.readFileSync(path.join(MP, 'app.json'), 'utf8');
 assert.ok(appJsonText.includes('MyoGlyph'), 'app.json navigationBarTitleText must include MyoGlyph');
-for (const relWxml of ['pages/index/index.wxml', 'components/body-map/body-map.wxml', 'components/pose-canvas/pose-canvas.wxml']) {
+const indexJsonText = fs.readFileSync(path.join(MP, 'pages/index/index.json'), 'utf8');
+assert.ok(indexJsonText.includes('MyoGlyph'), 'pages/index/index.json navigationBarTitleText must include MyoGlyph');
+for (const relWxml of [
+  'pages/index/index.wxml',
+  'components/body-map/body-map.wxml',
+  'components/pose-canvas/pose-canvas.wxml',
+  'components/stretch-canvas/stretch-canvas.wxml',
+]) {
   const srcWxml = fs.readFileSync(path.join(MP, relWxml), 'utf8');
   for (const m of srcWxml.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)) {
     assert.ok(
@@ -143,6 +151,7 @@ function createMockCtx() {
     stroke() { ops.push('stroke'); },
     setLineDash() {},
     createLinearGradient() { return { addColorStop() {} }; },
+    createRadialGradient() { return { addColorStop() {} }; },
     drawImage() { ops.push(`drawImage:${this.globalCompositeOperation}`); },
   };
 }
@@ -200,9 +209,10 @@ loadMpModule(path.join(MP, 'app.js'));
 loadMpModule(path.join(MP, 'pages/index/index.js'));
 loadMpModule(path.join(MP, 'components/body-map/body-map.js'));
 loadMpModule(path.join(MP, 'components/pose-canvas/pose-canvas.js'));
+loadMpModule(path.join(MP, 'components/stretch-canvas/stretch-canvas.js'));
 
 assert.ok(capturedPageDef, 'Page() was not registered');
-assert.equal(capturedComponents.length, 2, 'Expected 2 Component() registrations');
+assert.equal(capturedComponents.length, 3, 'Expected 3 Component() registrations');
 
 // 4. Instantiate and drive index Page through EVERY muscle, mode, search, tab, heatmap & fallback path
 function instantiatePage(def) {
@@ -471,4 +481,58 @@ poseDef.lifetimes.attached.call(poseComp);
 poseDef.lifetimes.ready.call(poseComp);
 assert.ok(poseCtx.ops.length > 5, 'Pose canvas must emit draw operations');
 
-console.log('PASS: Mini Program runtime E2E smoke test succeeded (14 groups, 37 muscles, search, heatmap, Canvas 2D realistic/schematic/pose, scrolled tap hit-testing).');
+// 7. Drive stretch-canvas Component (sculpted auto-playing Canvas 2D stretch engine)
+const stretchDef = capturedComponents[2];
+const stretchCtx = createMockCtx();
+let stretchRafCount = 0;
+let stretchCancelled = false;
+const stretchComp = {
+  properties: { stretchId: 'bent_knee_soleus_stretch', theme: 'light' },
+  data: JSON.parse(JSON.stringify(stretchDef.data)),
+  setData(patch) { Object.assign(this.data, patch); },
+  createSelectorQuery() {
+    return {
+      select() {
+        return {
+          fields() {
+            return {
+              exec(cb) {
+                cb([
+                  {
+                    node: {
+                      width: 0,
+                      height: 0,
+                      getContext: () => stretchCtx,
+                      requestAnimationFrame() {
+                        stretchRafCount += 1;
+                        return stretchRafCount;
+                      },
+                      cancelAnimationFrame() {
+                        stretchCancelled = true;
+                      },
+                    },
+                  },
+                ]);
+              },
+            };
+          },
+        };
+      },
+    };
+  },
+  ...stretchDef.methods,
+};
+stretchDef.lifetimes.attached.call(stretchComp);
+stretchDef.lifetimes.ready.call(stretchComp);
+assert.equal(stretchComp.data.playing, true, 'stretch-canvas must auto-play by default');
+assert.ok(stretchRafCount >= 1, 'stretch-canvas must schedule requestAnimationFrame loop');
+assert.ok(stretchCtx.ops.filter((op) => op === 'fill').length >= 6, 'stretch-canvas must render sculpted shapes');
+stretchComp.onTogglePlay();
+assert.equal(stretchComp.data.playing, false, 'Tap must pause stretch-canvas');
+assert.equal(stretchCancelled, true, 'Pause must cancel active rAF');
+stretchComp.onTogglePlay();
+assert.equal(stretchComp.data.playing, true, 'Second tap must resume stretch-canvas');
+stretchDef.lifetimes.detached.call(stretchComp);
+assert.equal(stretchComp._destroyed, true, 'detached must mark component destroyed');
+
+console.log('PASS: Mini Program runtime E2E smoke test succeeded (14 groups, 37 muscles, 31 sculpted dynamic stretches, search, heatmap, Canvas 2D realistic/schematic/pose/stretch, scrolled tap hit-testing).');

@@ -6,4 +6,5 @@
 export * from './svgPaths';
 export * from './realisticSvgPaths';
 export * from './exercisePoses';
+export * from './stretchPoses';
 export * from './canvasRenderer';

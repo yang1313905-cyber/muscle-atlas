@@ -16,6 +16,195 @@ export interface StretchPoseConfig {
   idleT: number;
 }
 
+export type StretchBreathStage = 'ready' | 'lengthen' | 'hold' | 'release';
+
+export interface StretchBreathState {
+  /** Effective pose interpolation factor in [0..1] */
+  t: number;
+  /** Expanding ripple progress in [0..1] for muscle-fiber aura */
+  ripple: number;
+  stage: StretchBreathStage;
+  /** 0 = ready/release phase label, 1 = active stretch/hold phase label */
+  phaseIndex: 0 | 1;
+}
+
+export interface SculptedLimbShape {
+  pathD: string;
+  rimD: string;
+  layer: 'far' | 'torso' | 'near' | 'accent';
+}
+
+export interface SculptedJointNode {
+  x: number;
+  y: number;
+  r: number;
+  layer: 'far' | 'near';
+}
+
+export interface SculptedGlowZone {
+  cx: number;
+  cy: number;
+  r: number;
+  opacity: number;
+  rippleR: number;
+  rippleOpacity: number;
+  fiberPaths: string[];
+}
+
+export interface SculptedShadow {
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+}
+
+export interface SculptedStretchScene {
+  shadow: SculptedShadow | null;
+  props: PosePrimitive[];
+  farLimbs: SculptedLimbShape[];
+  farJoints: SculptedJointNode[];
+  glows: SculptedGlowZone[];
+  torsoLimbs: SculptedLimbShape[];
+  neckPath: string | null;
+  head: { cx: number; cy: number; r: number; gazeDx: number; gazeDy: number } | null;
+  nearLimbs: SculptedLimbShape[];
+  nearJoints: SculptedJointNode[];
+  overlays: PosePrimitive[];
+}
+
+/**
+ * Restorative 4-stage breathing cadence for stretch animations:
+ * 0.00–0.14 ready → 0.14–0.48 smooth exhale lengthening → 0.48–0.76 gentle stretch hold plateau → 0.76–1.00 controlled release.
+ */
+export function evaluateStretchBreath(phase01: number): StretchBreathState {
+  const p = ((phase01 % 1) + 1) % 1;
+  const smoothstep = (x: number) => {
+    const c = Math.max(0, Math.min(1, x));
+    return c * c * (3 - 2 * c);
+  };
+
+  if (p < 0.14) {
+    return {
+      t: 0.05,
+      ripple: 0.1,
+      stage: 'ready',
+      phaseIndex: 0,
+    };
+  }
+  if (p < 0.48) {
+    const u = (p - 0.14) / 0.34;
+    const eased = smoothstep(u);
+    return {
+      t: 0.05 + 0.95 * eased,
+      ripple: u,
+      stage: 'lengthen',
+      phaseIndex: eased > 0.35 ? 1 : 0,
+    };
+  }
+  if (p < 0.76) {
+    const u = (p - 0.48) / 0.28;
+    // Subtle micro-breath settling while holding peak stretch
+    const micro = Math.sin(u * Math.PI) * 0.035;
+    return {
+      t: 0.965 + micro,
+      ripple: (u * 1.15) % 1,
+      stage: 'hold',
+      phaseIndex: 1,
+    };
+  }
+  const u = (p - 0.76) / 0.24;
+  const eased = smoothstep(u);
+  return {
+    t: 1 - 0.95 * eased,
+    ripple: Math.max(0, 1 - u * 1.2),
+    stage: 'release',
+    phaseIndex: eased < 0.45 ? 1 : 0,
+  };
+}
+
+/**
+ * Pure-math sculpted anatomical capsule SVG path using only M / Q / C / Z (100% compatible with SVG & Canvas 2D).
+ * Includes subtle natural anatomical belly contour + semicircular tangent caps.
+ */
+export function buildTaperedCapsulePaths(
+  x1: number,
+  y1: number,
+  rad1: number,
+  x2: number,
+  y2: number,
+  rad2: number,
+  belly = 0.08,
+): { pathD: string; rimD: string } {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 0.5) {
+    const r = Math.max(rad1, rad2);
+    const k = r * 0.5523;
+    const pathD = [
+      `M ${r1(x1 + r)} ${r1(y1)}`,
+      `C ${r1(x1 + r)} ${r1(y1 + k)} ${r1(x1 + k)} ${r1(y1 + r)} ${r1(x1)} ${r1(y1 + r)}`,
+      `C ${r1(x1 - k)} ${r1(y1 + r)} ${r1(x1 - r)} ${r1(y1 + k)} ${r1(x1 - r)} ${r1(y1)}`,
+      `C ${r1(x1 - r)} ${r1(y1 - k)} ${r1(x1 - k)} ${r1(y1 - r)} ${r1(x1)} ${r1(y1 - r)}`,
+      `C ${r1(x1 + k)} ${r1(y1 - r)} ${r1(x1 + r)} ${r1(y1 - k)} ${r1(x1 + r)} ${r1(y1)} Z`,
+    ].join(' ');
+    return { pathD, rimD: '' };
+  }
+
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const K = 0.5523;
+
+  const p1Lx = x1 + nx * rad1;
+  const p1Ly = y1 + ny * rad1;
+  const p1Rx = x1 - nx * rad1;
+  const p1Ry = y1 - ny * rad1;
+
+  const p2Lx = x2 + nx * rad2;
+  const p2Ly = y2 + ny * rad2;
+  const p2Rx = x2 - nx * rad2;
+  const p2Ry = y2 - ny * rad2;
+
+  const midX = (x1 + x2) * 0.5;
+  const midY = (y1 + y2) * 0.5;
+  const midR = (rad1 + rad2) * 0.5 * (1 + belly);
+
+  const mLx = midX + nx * midR;
+  const mLy = midY + ny * midR;
+  const mRx = midX - nx * midR;
+  const mRy = midY - ny * midR;
+
+  const tip2x = x2 + ux * rad2;
+  const tip2y = y2 + uy * rad2;
+  const tip1x = x1 - ux * rad1;
+  const tip1y = y1 - uy * rad1;
+
+  const pathD = [
+    `M ${r1(p1Lx)} ${r1(p1Ly)}`,
+    `Q ${r1(mLx)} ${r1(mLy)} ${r1(p2Lx)} ${r1(p2Ly)}`,
+    `C ${r1(p2Lx + ux * rad2 * K)} ${r1(p2Ly + uy * rad2 * K)} ${r1(tip2x + nx * rad2 * K)} ${r1(tip2y + ny * rad2 * K)} ${r1(tip2x)} ${r1(tip2y)}`,
+    `C ${r1(tip2x - nx * rad2 * K)} ${r1(tip2y - ny * rad2 * K)} ${r1(p2Rx + ux * rad2 * K)} ${r1(p2Ry + uy * rad2 * K)} ${r1(p2Rx)} ${r1(p2Ry)}`,
+    `Q ${r1(mRx)} ${r1(mRy)} ${r1(p1Rx)} ${r1(p1Ry)}`,
+    `C ${r1(p1Rx - ux * rad1 * K)} ${r1(p1Ry - uy * rad1 * K)} ${r1(tip1x - nx * rad1 * K)} ${r1(tip1y - ny * rad1 * K)} ${r1(tip1x)} ${r1(tip1y)}`,
+    `C ${r1(tip1x + nx * rad1 * K)} ${r1(tip1y + ny * rad1 * K)} ${r1(p1Lx - ux * rad1 * K)} ${r1(p1Ly - uy * rad1 * K)} ${r1(p1Lx)} ${r1(p1Ly)} Z`,
+  ].join(' ');
+
+  // Pick whichever side faces upper-left studio key light for delicate rim specular highlight
+  const lightSide = nx * -0.5 + ny * -0.86 >= 0 ? 1 : -1;
+  const rimInset = 0.68;
+  const s1x = x1 + nx * lightSide * rad1 * rimInset + ux * Math.min(2, len * 0.12);
+  const s1y = y1 + ny * lightSide * rad1 * rimInset + uy * Math.min(2, len * 0.12);
+  const smx = midX + nx * lightSide * midR * rimInset;
+  const smy = midY + ny * lightSide * midR * rimInset;
+  const s2x = x2 + nx * lightSide * rad2 * rimInset - ux * Math.min(2, len * 0.12);
+  const s2y = y2 + ny * lightSide * rad2 * rimInset - uy * Math.min(2, len * 0.12);
+  const rimD = len > 6 ? `M ${r1(s1x)} ${r1(s1y)} Q ${r1(smx)} ${r1(smy)} ${r1(s2x)} ${r1(s2y)}` : '';
+
+  return { pathD, rimD };
+}
+
 export { POSE_VIEWBOX };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -1117,4 +1306,272 @@ export function buildStretchPoseFrame(stretchId: string, t: number): PosePrimiti
 
 export function getMappedStretchPoseIds(): string[] {
   return Object.keys(STRETCH_POSES);
+}
+
+/**
+ * Upgrades raw kinematic primitives into a sculpted, studio-lit biomechanical scene:
+ * tapered anatomical torso & limbs, neck bridge, shared joint articulation rings,
+ * floor contact shadow, and axis-aligned animated emerald muscle-fiber lengthening bands.
+ */
+export function buildSculptedStretchScene(
+  stretchId: string,
+  t: number,
+  ripple = 0.55,
+): SculptedStretchScene {
+  const clampedT = Math.max(0, Math.min(1, t));
+  const clampedRipple = Math.max(0, Math.min(1, ripple));
+  const raw = buildStretchPoseFrame(stretchId, clampedT);
+
+  const props: PosePrimitive[] = [];
+  const overlays: PosePrimitive[] = [];
+  const farLimbs: SculptedLimbShape[] = [];
+  const torsoLimbs: SculptedLimbShape[] = [];
+  const nearLimbs: SculptedLimbShape[] = [];
+
+  const limbPrims = raw.filter((p): p is Extract<PosePrimitive, { kind: 'limb' }> => p.kind === 'limb');
+  const headPrim = raw.find((p): p is Extract<PosePrimitive, { kind: 'head' }> => p.kind === 'head') ?? null;
+  const glowPrims = raw.filter((p): p is Extract<PosePrimitive, { kind: 'glow' }> => p.kind === 'glow');
+
+  // Identify torso endpoints so limbs taper proximally -> distally and neck connects cleanly
+  const torsoPrims = limbPrims.filter((l) => l.w >= 7.2);
+  const torsoPoints: Array<{ x: number; y: number }> = [];
+  for (const tp of torsoPrims) {
+    torsoPoints.push({ x: tp.x1, y: tp.y1 }, { x: tp.x2, y: tp.y2 });
+  }
+
+  // Classify props vs overlays
+  for (const p of raw) {
+    if (p.kind === 'rect') {
+      props.push(p);
+    } else if (p.kind === 'line') {
+      if (p.tone === 'equip') props.push(p);
+      else overlays.push(p);
+    } else if (p.kind === 'path') {
+      if (p.tone === 'equip') props.push(p);
+      else overlays.push(p);
+    } else if (p.kind === 'circle') {
+      if (p.tone === 'pivot') props.push(p);
+      else overlays.push(p);
+    }
+  }
+
+  // Build sculpted tapered limbs & track joint articulation endpoints
+  type EndpointBucket = { x: number; y: number; count: number; nearCount: number; maxW: number };
+  const buckets = new Map<string, EndpointBucket>();
+  const registerPoint = (x: number, y: number, w: number, isNear: boolean) => {
+    const key = `${Math.round(x / 3) * 3},${Math.round(y / 3) * 3}`;
+    const existing = buckets.get(key);
+    if (existing) {
+      existing.x = (existing.x * existing.count + x) / (existing.count + 1);
+      existing.y = (existing.y * existing.count + y) / (existing.count + 1);
+      existing.count += 1;
+      if (isNear) existing.nearCount += 1;
+      existing.maxW = Math.max(existing.maxW, w);
+    } else {
+      buckets.set(key, { x, y, count: 1, nearCount: isNear ? 1 : 0, maxW: w });
+    }
+  };
+
+  let neckSource: { x: number; y: number } | null = null;
+  let bestNeckDist = Infinity;
+
+  for (const l of limbPrims) {
+    const isTorso = l.w >= 7.2;
+    const isFar = l.tone === 'muted';
+    const isAccent = l.tone === 'accent';
+
+    let rad1 = l.w * 0.5;
+    let rad2 = l.w * 0.42;
+    let belly = 0.08;
+
+    if (isTorso) {
+      belly = 0.14;
+      if (headPrim) {
+        const d1 = Math.hypot(l.x1 - headPrim.cx, l.y1 - headPrim.cy);
+        const d2 = Math.hypot(l.x2 - headPrim.cx, l.y2 - headPrim.cy);
+        if (d1 < d2) {
+          rad1 = l.w * 0.64; // chest/shoulders wider
+          rad2 = l.w * 0.48; // pelvis/waist sculpted
+          if (d1 < bestNeckDist) {
+            bestNeckDist = d1;
+            neckSource = { x: l.x1, y: l.y1 };
+          }
+        } else {
+          rad1 = l.w * 0.48;
+          rad2 = l.w * 0.64;
+          if (d2 < bestNeckDist) {
+            bestNeckDist = d2;
+            neckSource = { x: l.x2, y: l.y2 };
+          }
+        }
+      } else {
+        rad1 = l.w * 0.56;
+        rad2 = l.w * 0.56;
+      }
+    } else if (torsoPoints.length > 0) {
+      // Taper thicker near torso/proximal joint and cleaner toward wrist/ankle
+      const minTorsoDist = (x: number, y: number) =>
+        Math.min(...torsoPoints.map((tp) => Math.hypot(x - tp.x, y - tp.y)));
+      const d1 = minTorsoDist(l.x1, l.y1);
+      const d2 = minTorsoDist(l.x2, l.y2);
+      if (d1 <= d2) {
+        rad1 = l.w * 0.56;
+        rad2 = l.w * 0.39;
+      } else {
+        rad1 = l.w * 0.39;
+        rad2 = l.w * 0.56;
+      }
+    }
+
+    const { pathD, rimD } = buildTaperedCapsulePaths(l.x1, l.y1, rad1, l.x2, l.y2, rad2, belly);
+    if (isFar) {
+      farLimbs.push({ pathD, rimD: '', layer: 'far' });
+    } else if (isTorso) {
+      torsoLimbs.push({ pathD, rimD, layer: 'torso' });
+    } else {
+      nearLimbs.push({ pathD, rimD, layer: isAccent ? 'accent' : 'near' });
+    }
+
+    registerPoint(l.x1, l.y1, l.w, !isFar);
+    registerPoint(l.x2, l.y2, l.w, !isFar);
+  }
+
+  // Extract subtle joint articulation nodes (endpoints shared by >= 2 body segments)
+  const farJoints: SculptedJointNode[] = [];
+  const nearJoints: SculptedJointNode[] = [];
+  for (const b of buckets.values()) {
+    if (b.count < 2) continue;
+    const node: SculptedJointNode = {
+      x: r1(b.x),
+      y: r1(b.y),
+      r: r1(Math.max(1.5, Math.min(2.4, b.maxW * 0.28))),
+      layer: b.nearCount > 0 ? 'near' : 'far',
+    };
+    if (node.layer === 'near') nearJoints.push(node);
+    else farJoints.push(node);
+  }
+
+  // Compute neck bridge & subtle gaze orientation for head
+  let neckPath: string | null = null;
+  let headOut: SculptedStretchScene['head'] = null;
+  if (headPrim) {
+    let gazeDx = 0;
+    let gazeDy = 0;
+    if (neckSource) {
+      const ndx = headPrim.cx - neckSource.x;
+      const ndy = headPrim.cy - neckSource.y;
+      const ndist = Math.hypot(ndx, ndy);
+      if (ndist > 3 && ndist < 26) {
+        const { pathD } = buildTaperedCapsulePaths(
+          neckSource.x,
+          neckSource.y,
+          2.6,
+          headPrim.cx - (ndx / ndist) * (headPrim.r * 0.55),
+          headPrim.cy - (ndy / ndist) * (headPrim.r * 0.55),
+          2.1,
+          0.02,
+        );
+        neckPath = pathD;
+      }
+      gazeDx = ndist > 0.5 ? ndx / ndist : 0;
+      gazeDy = ndist > 0.5 ? ndy / ndist : -1;
+    }
+    headOut = {
+      cx: headPrim.cx,
+      cy: headPrim.cy,
+      r: headPrim.r,
+      gazeDx: r1(gazeDx),
+      gazeDy: r1(gazeDy),
+    };
+  }
+
+  // Compute soft floor contact shadow directly underneath lowest body limbs
+  let maxBodyY = 0;
+  for (const l of limbPrims) {
+    maxBodyY = Math.max(maxBodyY, l.y1, l.y2);
+  }
+  let shadow: SculptedShadow | null = null;
+  if (maxBodyY >= 80) {
+    let minX = Infinity;
+    let maxX = -Infinity;
+    for (const l of limbPrims) {
+      if (l.y1 >= maxBodyY - 12) {
+        minX = Math.min(minX, l.x1);
+        maxX = Math.max(maxX, l.x1);
+      }
+      if (l.y2 >= maxBodyY - 12) {
+        minX = Math.min(minX, l.x2);
+        maxX = Math.max(maxX, l.x2);
+      }
+    }
+    if (Number.isFinite(minX) && Number.isFinite(maxX)) {
+      shadow = {
+        cx: r1((minX + maxX) * 0.5),
+        cy: r1(Math.min(97.5, maxBodyY + 2.2)),
+        rx: r1(Math.max(14, (maxX - minX) * 0.56 + 10)),
+        ry: 2.6,
+      };
+    }
+  }
+
+  // Upgrade emerald stretch glows with axis-aligned anatomical muscle-fiber lengthening curves & breath ripple
+  const glows: SculptedGlowZone[] = glowPrims.map((g) => {
+    // Find nearest body limb to align fiber arcs along the stretched muscle axis
+    let bestAngle = 0;
+    let bestDist = Infinity;
+    for (const l of limbPrims) {
+      const mx = (l.x1 + l.x2) * 0.5;
+      const my = (l.y1 + l.y2) * 0.5;
+      const d = Math.hypot(g.cx - mx, g.cy - my);
+      if (d < bestDist) {
+        bestDist = d;
+        bestAngle = Math.atan2(l.y2 - l.y1, l.x2 - l.x1);
+      }
+    }
+
+    const ux = Math.cos(bestAngle);
+    const uy = Math.sin(bestAngle);
+    const nx = -uy;
+    const ny = ux;
+    const halfLen = g.r * (0.56 + 0.28 * clampedT);
+    const fiberPaths = [-0.36, 0, 0.36].map((offset) => {
+      const ox = g.cx + nx * g.r * offset;
+      const oy = g.cy + ny * g.r * offset;
+      const sx = ox - ux * halfLen;
+      const sy = oy - uy * halfLen;
+      const ex = ox + ux * halfLen;
+      const ey = oy + uy * halfLen;
+      const bow = offset * g.r * 0.28;
+      const cx = ox + nx * bow;
+      const cy = oy + ny * bow;
+      return `M ${r1(sx)} ${r1(sy)} Q ${r1(cx)} ${r1(cy)} ${r1(ex)} ${r1(ey)}`;
+    });
+
+    const rippleR = r1(g.r * (0.68 + 0.78 * clampedRipple));
+    const rippleOpacity = r1(Math.max(0, (1 - clampedRipple) * (0.28 + 0.45 * clampedT)));
+
+    return {
+      cx: g.cx,
+      cy: g.cy,
+      r: g.r,
+      opacity: g.opacity,
+      rippleR,
+      rippleOpacity,
+      fiberPaths,
+    };
+  });
+
+  return {
+    shadow,
+    props,
+    farLimbs,
+    farJoints,
+    glows,
+    torsoLimbs,
+    neckPath,
+    head: headOut,
+    nearLimbs,
+    nearJoints,
+    overlays,
+  };
 }

@@ -1,0 +1,75 @@
+.stretch-stage {
+  width: 244px;
+  border-radius: 20rpx;
+  background: var(--bg-surface);
+  border: 1rpx solid var(--border-subtle);
+  padding: 10rpx 10px 12rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  box-sizing: border-box;
+}
+
+.stretch-stage.is-playing {
+  border-color: rgba(16, 185, 129, 0.36);
+}
+
+.stretch-stage-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+}
+
+.stretch-view-tag {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stretch-phase-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background: var(--bg-surface-soft);
+  border: 1rpx solid var(--border-subtle);
+}
+
+.stretch-phase-pill.is-live {
+  background: var(--accent-emerald-soft);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.live-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: var(--accent-emerald);
+}
+
+.phase-text {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.stretch-phase-pill.is-live .phase-text {
+  color: var(--accent-emerald);
+}
+
+.stretch-canvas-frame {
+  width: 224px;
+  height: 140px;
+  border-radius: 14rpx;
+  overflow: hidden;
+  background: var(--bg-surface-elevated);
+}
+
+.stretch-canvas {
+  display: block;
+}

@@ -1,7 +1,8 @@
 {
   "usingComponents": {
     "body-map": "../../components/body-map/body-map",
-    "pose-canvas": "../../components/pose-canvas/pose-canvas"
+    "pose-canvas": "../../components/pose-canvas/pose-canvas",
+    "stretch-canvas": "../../components/stretch-canvas/stretch-canvas"
   },
-  "navigationBarTitleText": "肌图志 · 肌肉动作图谱"
+  "navigationBarTitleText": "肌图志 · MyoGlyph"
 }

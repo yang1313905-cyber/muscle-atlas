@@ -9,6 +9,7 @@ import type { AnatomyPathRegion } from './svgPaths';
 import { ANATOMY_LANDMARKS, ANATOMY_REGIONS, ANATOMY_VIEWBOX, BODY_SILHOUETTE_PATH } from './svgPaths';
 import { REALISTIC_ANATOMY_REGIONS } from './realisticSvgPaths';
 import { POSE_VIEWBOX, type PosePrimitive } from './exercisePoses';
+import type { SculptedLimbShape, SculptedStretchScene } from './stretchPoses';
 
 /** Minimal Canvas 2D gradient interface compatible with Web & WeChat Canvas 2D */
 export interface CanvasGradientLike {
@@ -750,6 +751,293 @@ export function drawPosePrimitives(
     }
     ctx.restore();
   }
+}
+
+/**
+ * Renders the upgraded sculpted anatomical stretch scene on Canvas 2D (WeChat Mini Program & Web Canvas).
+ * Produces studio-lit tapered limbs, biomechanical joint rings, floor contact shadow,
+ * multi-layer emerald muscle-fiber stretch aura, breath ripple, and directional stretch arrows.
+ */
+export function drawSculptedStretchScene(
+  ctx: Canvas2DContextLike,
+  scene: SculptedStretchScene,
+  t: number,
+  theme: 'light' | 'dark',
+): void {
+  const isDark = theme === 'dark';
+  const W = POSE_VIEWBOX.width;
+  const H = POSE_VIEWBOX.height;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const colors = {
+    bodyTop: isDark ? '#f8fafc' : '#111827',
+    bodyBottom: isDark ? '#cbd5e1' : '#334155',
+    surface: isDark ? '#192234' : '#faf9f5',
+    rim: isDark ? 'rgba(255, 255, 255, 0.36)' : 'rgba(255, 255, 255, 0.42)',
+    farFill: isDark ? 'rgba(148, 163, 184, 0.34)' : 'rgba(100, 116, 139, 0.34)',
+    farStroke: isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(100, 116, 139, 0.22)',
+    muted: isDark ? '#94a3b8' : '#64748b',
+    emerald: isDark ? '#34d399' : '#10b981',
+    emeraldDeep: isDark ? '#10b981' : '#059669',
+    emeraldAura: isDark ? 'rgba(52, 211, 153, 0.24)' : 'rgba(16, 185, 129, 0.22)',
+    strap: isDark ? '#f59e0b' : '#b45309',
+  };
+
+  // 1. Subtle Studio Stage Backdrop Gradient
+  ctx.save();
+  const stageGrad = ctx.createLinearGradient(0, 0, 0, H);
+  stageGrad.addColorStop(0, isDark ? 'rgba(52, 211, 153, 0.08)' : 'rgba(16, 185, 129, 0.06)');
+  stageGrad.addColorStop(0.68, 'rgba(0, 0, 0, 0)');
+  stageGrad.addColorStop(1, isDark ? 'rgba(0, 0, 0, 0.22)' : 'rgba(15, 23, 42, 0.06)');
+  ctx.fillStyle = stageGrad;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  // 2. Soft Floor Contact Shadow (rounded pill works universally without ctx.ellipse)
+  if (scene.shadow) {
+    ctx.save();
+    traceRoundedRect(
+      ctx,
+      scene.shadow.cx - scene.shadow.rx,
+      scene.shadow.cy - scene.shadow.ry,
+      scene.shadow.rx * 2,
+      scene.shadow.ry * 2,
+      scene.shadow.ry,
+    );
+    ctx.fillStyle = isDark ? 'rgba(0, 0, 0, 0.42)' : 'rgba(15, 23, 42, 0.1)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  const drawPropOrOverlay = (p: PosePrimitive) => {
+    ctx.save();
+    if (p.kind === 'rect') {
+      if (p.rotate && ctx.translate && ctx.rotate) {
+        ctx.translate(p.rotate.cx, p.rotate.cy);
+        ctx.rotate((p.rotate.deg * Math.PI) / 180);
+        ctx.translate(-p.rotate.cx, -p.rotate.cy);
+      }
+      traceRoundedRect(ctx, p.x, p.y, p.w, p.h, p.rx ?? 2.5);
+      ctx.fillStyle = colors.muted;
+      ctx.globalAlpha = 0.18;
+      ctx.fill();
+      ctx.strokeStyle = colors.muted;
+      ctx.globalAlpha = 0.42;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      if (p.w >= 14 && p.h <= 10) {
+        ctx.beginPath();
+        ctx.moveTo(p.x + 2, p.y + 1.2);
+        ctx.lineTo(p.x + p.w - 2, p.y + 1.2);
+        ctx.strokeStyle = colors.surface;
+        ctx.globalAlpha = 0.48;
+        ctx.lineWidth = 0.9;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+    } else if (p.kind === 'line') {
+      ctx.beginPath();
+      ctx.moveTo(p.x1, p.y1);
+      ctx.lineTo(p.x2, p.y2);
+      ctx.lineCap = 'round';
+      if (p.tone === 'arrow') {
+        ctx.strokeStyle = colors.emerald;
+        ctx.lineWidth = p.w ?? 1.5;
+        ctx.globalAlpha = 0.86;
+        ctx.setLineDash([3, 2.5]);
+        ctx.stroke();
+      } else if (p.tone === 'cable') {
+        ctx.strokeStyle = colors.strap;
+        ctx.lineWidth = (p.w ?? 2) + 0.4;
+        ctx.globalAlpha = 0.92;
+        ctx.stroke();
+        ctx.fillStyle = colors.strap;
+        for (const [cx, cy] of [[p.x1, p.y1], [p.x2, p.y2]]) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.strokeStyle = colors.muted;
+        ctx.lineWidth = p.w ?? 1.5;
+        ctx.globalAlpha = 0.42;
+        ctx.stroke();
+      }
+    } else if (p.kind === 'circle') {
+      ctx.beginPath();
+      ctx.arc(p.cx, p.cy, p.r, 0, Math.PI * 2);
+      if (p.tone === 'pivot') {
+        ctx.fillStyle = colors.surface;
+        ctx.strokeStyle = colors.muted;
+        ctx.lineWidth = 1.8;
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = colors.emerald;
+        ctx.fill();
+      }
+    } else if (p.kind === 'path') {
+      tracePathOnCtx(ctx, p.d);
+      ctx.strokeStyle = p.tone === 'equip' ? colors.muted : colors.emerald;
+      ctx.lineWidth = p.w ?? 1.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.globalAlpha = p.tone === 'equip' ? 0.24 : 0.88;
+      if (p.d.includes('Q ') && p.tone === 'arrow') {
+        ctx.setLineDash([3, 2.5]);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  const bodyGrad = ctx.createLinearGradient(0, 12, W, H);
+  bodyGrad.addColorStop(0, colors.bodyTop);
+  bodyGrad.addColorStop(1, colors.bodyBottom);
+
+  const drawLimbShape = (shape: SculptedLimbShape) => {
+    ctx.save();
+    tracePathOnCtx(ctx, shape.pathD);
+    if (shape.layer === 'far') {
+      ctx.fillStyle = colors.farFill;
+      ctx.fill();
+      ctx.strokeStyle = colors.farStroke;
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    } else if (shape.layer === 'accent') {
+      ctx.fillStyle = colors.emeraldDeep;
+      ctx.fill();
+      if (shape.rimD) {
+        tracePathOnCtx(ctx, shape.rimD);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+        ctx.lineWidth = 0.95;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = bodyGrad;
+      ctx.fill();
+      if (shape.rimD) {
+        tracePathOnCtx(ctx, shape.rimD);
+        ctx.strokeStyle = colors.rim;
+        ctx.lineWidth = 0.9;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  };
+
+  // 3. Architectural Props
+  for (const prop of scene.props) drawPropOrOverlay(prop);
+
+  // 4. Far-Side Sculpted Limbs & Joints
+  for (const limbShape of scene.farLimbs) drawLimbShape(limbShape);
+  for (const j of scene.farJoints) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(j.x, j.y, j.r, 0, Math.PI * 2);
+    ctx.fillStyle = colors.surface;
+    ctx.globalAlpha = 0.42;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 5. Multi-Layer Emerald Muscle-Fiber Stretch Aura & Breathing Ripple
+  for (const g of scene.glows) {
+    ctx.save();
+    if (ctx.createRadialGradient) {
+      const rg = ctx.createRadialGradient(g.cx, g.cy, 0, g.cx, g.cy, g.r * 1.52);
+      rg.addColorStop(0, colors.emerald);
+      rg.addColorStop(0.5, colors.emeraldAura);
+      rg.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = rg;
+      ctx.globalAlpha = Math.min(1, g.opacity * 1.1);
+    } else {
+      ctx.fillStyle = colors.emerald;
+      ctx.globalAlpha = g.opacity * 0.42;
+    }
+    ctx.beginPath();
+    ctx.arc(g.cx, g.cy, g.r * 1.52, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Expanding breathing ripple ring
+    if (g.rippleOpacity > 0.02) {
+      ctx.beginPath();
+      ctx.arc(g.cx, g.cy, g.rippleR, 0, Math.PI * 2);
+      ctx.strokeStyle = colors.emerald;
+      ctx.lineWidth = 1.15;
+      ctx.globalAlpha = g.rippleOpacity;
+      ctx.stroke();
+    }
+
+    // 3 axis-aligned curved muscle-fiber lengthening striations
+    g.fiberPaths.forEach((d, idx) => {
+      tracePathOnCtx(ctx, d);
+      ctx.strokeStyle = colors.emerald;
+      ctx.lineWidth = idx === 1 ? 1.5 : 1.1;
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = 0.38 + 0.52 * t;
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  // 6. Neck & Sculpted Torso
+  if (scene.neckPath) {
+    ctx.save();
+    tracePathOnCtx(ctx, scene.neckPath);
+    ctx.fillStyle = bodyGrad;
+    ctx.globalAlpha = 0.9;
+    ctx.fill();
+    ctx.restore();
+  }
+  for (const torsoShape of scene.torsoLimbs) drawLimbShape(torsoShape);
+
+  // 7. Near-Side Sculpted Limbs & Biomechanical Joint Articulation Nodes
+  for (const nearShape of scene.nearLimbs) drawLimbShape(nearShape);
+  for (const j of scene.nearJoints) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(j.x, j.y, j.r, 0, Math.PI * 2);
+    ctx.fillStyle = colors.surface;
+    ctx.globalAlpha = 0.78;
+    ctx.fill();
+    ctx.strokeStyle = colors.emerald;
+    ctx.globalAlpha = 0.38;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 8. Sculpted Head with Subtle Rim Specular
+  if (scene.head) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(scene.head.cx, scene.head.cy, scene.head.r, 0, Math.PI * 2);
+    ctx.fillStyle = colors.surface;
+    ctx.strokeStyle = colors.bodyTop;
+    ctx.lineWidth = 2.2;
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(
+      scene.head.cx - scene.head.r * 0.28,
+      scene.head.cy - scene.head.r * 0.28,
+      scene.head.r * 0.22,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fillStyle = colors.emerald;
+    ctx.globalAlpha = 0.24;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 9. Straps & Stretch Direction Arrows
+  for (const ov of scene.overlays) drawPropOrOverlay(ov);
 }
 
 export function getRegionCountsForView(view: BodyView, visualStyle: 'realistic' | 'schematic'): number {
