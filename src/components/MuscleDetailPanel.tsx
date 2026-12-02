@@ -25,6 +25,7 @@ import type {
 } from '../core/types';
 import { getAllJointActions, getDetailedMuscleById, getSimpleGroupById } from '../core/engine';
 import { ExercisePosePreview } from './ExercisePosePreview';
+import { StretchPosePreview } from './StretchPosePreview';
 
 interface MuscleDetailPanelProps {
   result: MuscleQueryResult;
@@ -511,37 +512,45 @@ export function MuscleDetailPanel({
                 const isPrimaryStretch = st.targetMuscles.some((id) => includedIdSet.has(id));
                 return (
                   <article key={st.id} className="stretch-card">
-                    <div className="exercise-card-top">
-                      <h4 className="exercise-name">{st.nameZh}</h4>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                        <span className={`stretch-rel-badge ${isPrimaryStretch ? 'is-primary' : 'is-secondary'}`}>
-                          {isPrimaryStretch ? '主拉目标' : '兼顾辅拉'}
-                        </span>
-                        <span className="meta-pill">
-                          {st.source === 'pdf_stretching_collection' ? '原拉伸合集' : '科普补全'}
-                        </span>
-                      </div>
-                    </div>
+                    <div className="stretch-card-layout">
+                      <div className="stretch-card-main">
+                        <div className="exercise-card-top">
+                          <h4 className="exercise-name">{st.nameZh}</h4>
+                          <div className="stretch-card-badges">
+                            <span className={`stretch-rel-badge ${isPrimaryStretch ? 'is-primary' : 'is-secondary'}`}>
+                              {isPrimaryStretch ? '主拉目标' : '兼顾辅拉'}
+                            </span>
+                            <span className="meta-pill">
+                              {st.source === 'pdf_stretching_collection' ? '原拉伸合集' : '科普补全'}
+                            </span>
+                          </div>
+                        </div>
 
-                    <div className="exercise-expanded" style={{ borderTop: 'none', paddingTop: 8, marginTop: 4 }}>
-                      <div>
-                        <strong>起始姿势：</strong>
-                        <span style={{ color: 'var(--text-secondary)' }}>{st.setup}</span>
+                        <div className="exercise-expanded" style={{ borderTop: 'none', paddingTop: 8, marginTop: 4 }}>
+                          <div>
+                            <strong>起始姿势：</strong>
+                            <span style={{ color: 'var(--text-secondary)' }}>{st.setup}</span>
+                          </div>
+                          <div>
+                            <strong>拉伸要点：</strong>
+                            <span style={{ color: 'var(--text-secondary)' }}>{st.execution}</span>
+                          </div>
+                          <div>
+                            <strong>益处：</strong>
+                            <span style={{ color: 'var(--text-secondary)' }}>{st.benefit}</span>
+                          </div>
+                          <div className="pitfall-line">
+                            <AlertTriangle
+                              size={13}
+                              style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }}
+                            />
+                            警示：{st.caution}
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <strong>拉伸要点：</strong>
-                        <span style={{ color: 'var(--text-secondary)' }}>{st.execution}</span>
-                      </div>
-                      <div>
-                        <strong>益处：</strong>
-                        <span style={{ color: 'var(--text-secondary)' }}>{st.benefit}</span>
-                      </div>
-                      <div className="pitfall-line">
-                        <AlertTriangle
-                          size={13}
-                          style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }}
-                        />
-                        警示：{st.caution}
+
+                      <div className="stretch-card-media">
+                        <StretchPosePreview stretchId={st.id} stretchNameZh={st.nameZh} />
                       </div>
                     </div>
 

@@ -23,7 +23,7 @@ export interface DataSourcesInfo {
 
 export const DATA_SOURCES_INFO: DataSourcesInfo = {
   moduleTitle: '数据来源与免责声明',
-  intro: '「肌图志 · Muscle Atlas」所有解剖功能、训练动作与拉伸内容均来自公开教材附录、个人整理资料及标准运动解剖学交叉校对，特此透明标注各项来源：',
+  intro: '「肌图志 · MyoGlyph」所有解剖功能、训练动作与拉伸内容均来自公开教材附录、个人整理资料及标准运动解剖学交叉校对，特此透明标注各项来源：',
   sources: [
     {
       id: 'anatomy_appendix',

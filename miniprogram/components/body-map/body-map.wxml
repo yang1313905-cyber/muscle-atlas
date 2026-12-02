@@ -45,15 +45,9 @@
       <view class="heatmap-exit" bindtap="onClearHeatmap">退出</view>
     </view>
     <view class="heatmap-breakdown">
-      <text class="hm-line" wx:if="{{hmPrimary}}">
-        <text class="role-primary">主攻：</text>{{hmPrimary}}
-      </text>
-      <text class="hm-line" wx:if="{{hmSecondary}}">
-        <text class="role-secondary">协同：</text>{{hmSecondary}}
-      </text>
-      <text class="hm-line" wx:if="{{hmStabilizer}}">
-        <text class="role-stabilizer">稳定：</text>{{hmStabilizer}}
-      </text>
+      <text class="hm-line" wx:if="{{hmPrimary}}"><text class="role-primary">主攻：</text>{{hmPrimary}}</text>
+      <text class="hm-line" wx:if="{{hmSecondary}}"><text class="role-secondary">协同：</text>{{hmSecondary}}</text>
+      <text class="hm-line" wx:if="{{hmStabilizer}}"><text class="role-stabilizer">稳定：</text>{{hmStabilizer}}</text>
     </view>
   </view>
 

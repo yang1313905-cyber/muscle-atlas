@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
 import {
   getCatalogStats,
   getDetailedMuscleById,
@@ -29,10 +30,21 @@ export function App() {
   const [selection, setSelection] = useState<SelectionTarget>({ mode: 'simple', id: 'chest' });
   const [filter, setFilter] = useState<MuscleQueryFilter>({ equipment: 'all', mechanics: 'all' });
   const [heatmapExerciseId, setHeatmapExerciseId] = useState<string | null>(null);
+  const [showBackTop, setShowBackTop] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const visible = window.scrollY > 260;
+      setShowBackTop((prev) => (prev === visible ? prev : visible));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const simpleGroups = useMemo(() => getSimpleGroups(), []);
   const detailedMuscles = useMemo(() => getDetailedMuscles(), []);
@@ -159,6 +171,16 @@ export function App() {
       </main>
 
       <SourcesDisclaimerSection />
+
+      <button
+        type="button"
+        className={`back-to-top-fab ${showBackTop ? 'is-visible' : ''}`}
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label="回到顶部"
+        title="回到顶部"
+      >
+        <ArrowUp size={18} strokeWidth={2.2} />
+      </button>
     </div>
   );
 }

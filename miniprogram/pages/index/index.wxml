@@ -5,7 +5,7 @@
       <view class="brand-left">
         <view class="brand-logo">肌</view>
         <view class="brand-text">
-          <text class="brand-title">肌图志 · Muscle Atlas</text>
+          <text class="brand-title">肌图志 · MyoGlyph</text>
           <text class="brand-sub">点肌肉查动作 · {{stats.simpleGroupCount}}大部位 / {{stats.detailedMuscleCount}}块肌</text>
         </view>
       </view>
@@ -552,12 +552,10 @@
 
       <view wx:else class="card-list">
         <view wx:for="{{stretchCards}}" wx:key="id" class="stretch-card">
-          <view class="ex-top">
-            <text class="ex-name">{{item.nameZh}}</text>
-            <view class="badge-row">
-              <text class="stretch-badge {{item.isPrimary ? 'is-primary' : 'is-secondary'}}">
-                {{item.isPrimary ? '主拉目标' : '兼顾辅拉'}}
-              </text>
+          <view class="stretch-head">
+            <text class="stretch-name">{{item.nameZh}}</text>
+            <view class="stretch-badges">
+              <text class="stretch-badge {{item.isPrimary ? 'is-primary' : 'is-secondary'}}">{{item.isPrimary ? '主拉目标' : '兼顾辅拉'}}</text>
               <text class="meta-pill">{{item.sourceLabel}}</text>
             </view>
           </view>
@@ -635,9 +633,21 @@
     </view>
 
     <view class="sources-footer">
-      <text class="footer-stats">
-        肌图志 Muscle Atlas · {{stats.simpleGroupCount}}大部位 · {{stats.detailedMuscleCount}}块细分肌 · {{stats.exerciseCount}}个动作 · {{stats.jointActionCount}}项关节活动 · {{stats.stretchCount}}个拉伸
-      </text>
+      <text class="footer-stats">肌图志 MyoGlyph · {{stats.simpleGroupCount}}大部位 · {{stats.detailedMuscleCount}}块细分肌 · {{stats.exerciseCount}}个动作 · {{stats.jointActionCount}}项关节活动 · {{stats.stretchCount}}个拉伸</text>
+    </view>
+  </view>
+
+  <!-- Minimalist Icon-Only Back-to-Top Floating Button -->
+  <view
+    class="back-top-btn {{showBackTop ? 'is-visible' : ''}}"
+    bindtap="onScrollToTop"
+    hover-class="back-top-hover"
+    hover-stay-time="100"
+    aria-label="回到顶部"
+  >
+    <view class="back-top-icon">
+      <view class="back-top-chevron" />
+      <view class="back-top-stem" />
     </view>
   </view>
 </view>

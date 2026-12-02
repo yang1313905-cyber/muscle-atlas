@@ -27,7 +27,7 @@ const readFlag = (name, fallback) => {
 
 const mode = readFlag('mode', 'upload');
 const version = readFlag('version', '1.0.0');
-const desc = readFlag('desc', '肌图志 Muscle Atlas 小程序版本');
+const desc = readFlag('desc', '肌图志 MyoGlyph 小程序版本');
 
 if (!appid || appid === 'touristappid') {
   console.error('缺少有效的微信小程序 AppID（请设置 WX_APPID 或更新 project.config.json）。');

@@ -55,7 +55,7 @@ export function HeaderBar({
             肌
           </div>
           <div>
-            <h1 className="brand-title">肌图志 · Muscle Atlas</h1>
+            <h1 className="brand-title">肌图志 · MyoGlyph</h1>
             <span className="brand-sub">解剖级全身肌肉与健身动作速查</span>
           </div>
         </div>

@@ -78,6 +78,7 @@ Page({
     searchExercises: [],
 
     // Pre-computed detail panel data (WXML cannot call JS helpers inline)
+    showBackTop: false,
     detailTitleZh: '',
     detailSubtitleEn: '',
     detailSummary: '',
@@ -159,8 +160,8 @@ Page({
   onShareAppMessage() {
     const sel = this.data.selection || { mode: 'simple', id: 'chest' };
     const title = this.data.detailTitleZh
-      ? `肌图志：查看「${this.data.detailTitleZh}」锻炼动作、解剖与拉伸`
-      : '肌图志 · 交互式人体肌肉动作图谱';
+      ? `肌图志 · MyoGlyph：查看「${this.data.detailTitleZh}」锻炼动作、解剖与拉伸`
+      : '肌图志 · MyoGlyph · 交互式人体肌肉动作图谱';
     return {
       title,
       path: `/pages/index/index?mode=${sel.mode}&id=${encodeURIComponent(sel.id)}`,
@@ -170,12 +171,23 @@ Page({
   onShareTimeline() {
     const sel = this.data.selection || { mode: 'simple', id: 'chest' };
     const title = this.data.detailTitleZh
-      ? `肌图志：${this.data.detailTitleZh}锻炼动作与解剖拉伸`
-      : '肌图志 · 人体肌肉动作图谱';
+      ? `肌图志 · MyoGlyph：${this.data.detailTitleZh}锻炼动作与解剖拉伸`
+      : '肌图志 · MyoGlyph · 人体肌肉动作图谱';
     return {
       title,
       query: `mode=${sel.mode}&id=${encodeURIComponent(sel.id)}`,
     };
+  },
+
+  onPageScroll(e) {
+    const shouldShow = Boolean(e && e.scrollTop > 260);
+    if (shouldShow !== this.data.showBackTop) {
+      this.setData({ showBackTop: shouldShow });
+    }
+  },
+
+  onScrollToTop() {
+    wx.pageScrollTo({ scrollTop: 0, duration: 280 });
   },
 
   syncNavigationTheme(theme) {

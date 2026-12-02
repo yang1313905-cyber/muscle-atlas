@@ -82,6 +82,21 @@ for (const tag of ['body-map', 'pose-canvas']) {
   }
 }
 
+// 1d. Guard: Brand name updated to MyoGlyph & zero multiline whitespace inside <text> elements (prevents stretched pills!)
+assert.ok(indexWxml.includes('肌图志 · MyoGlyph'), 'Mini Program brand title must be 肌图志 · MyoGlyph');
+assert.ok(!indexWxml.includes('Muscle Atlas'), 'Mini Program WXML must not retain legacy Muscle Atlas text');
+const appJsonText = fs.readFileSync(path.join(MP, 'app.json'), 'utf8');
+assert.ok(appJsonText.includes('MyoGlyph'), 'app.json navigationBarTitleText must include MyoGlyph');
+for (const relWxml of ['pages/index/index.wxml', 'components/body-map/body-map.wxml', 'components/pose-canvas/pose-canvas.wxml']) {
+  const srcWxml = fs.readFileSync(path.join(MP, relWxml), 'utf8');
+  for (const m of srcWxml.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)) {
+    assert.ok(
+      !/^\s*\n|\n\s*$/.test(m[1]),
+      `${relWxml} contains multiline whitespace inside <text> (causes stretched background highlight): ${m[0].slice(0, 80)}`,
+    );
+  }
+}
+
 // 2. Verify CJS bundles directly
 const core = loadMpModule(path.join(MP, 'lib/core.js'));
 const anatomy = loadMpModule(path.join(MP, 'lib/anatomy.js'));
@@ -145,7 +160,7 @@ globalThis.wx = {
   getWindowInfo: () => ({ pixelRatio: 2, windowWidth: 390, windowHeight: 844 }),
   setNavigationBarColor: (arg) => wxCalls.push(['setNavigationBarColor', arg.backgroundColor]),
   setBackgroundColor: (arg) => wxCalls.push(['setBackgroundColor', arg.backgroundColor]),
-  pageScrollTo: (arg) => wxCalls.push(['pageScrollTo', arg.selector]),
+  pageScrollTo: (arg) => wxCalls.push(['pageScrollTo', arg.selector ?? `top:${arg.scrollTop}`]),
   vibrateShort: () => wxCalls.push(['vibrateShort']),
   showToast: (arg) => wxCalls.push(['showToast', arg.title]),
   setClipboardData: (arg) => {
@@ -290,6 +305,17 @@ page.onTapJointTag({
   },
 });
 assert.equal(page.data.heatmapExerciseId, null);
+
+// Back-to-Top scroll threshold & click action
+assert.equal(page.data.showBackTop, false);
+page.onPageScroll({ scrollTop: 120 });
+assert.equal(page.data.showBackTop, false);
+page.onPageScroll({ scrollTop: 340 });
+assert.equal(page.data.showBackTop, true);
+page.onScrollToTop();
+assert.ok(wxCalls.some(([fn, val]) => fn === 'pageScrollTo' && val === 'top:0'), 'onScrollToTop must scroll to top 0');
+page.onPageScroll({ scrollTop: 0 });
+assert.equal(page.data.showBackTop, false);
 
 // 5. Drive body-map Component Canvas 2D draw + scrolled tap hit-test
 const bodyMapDef = capturedComponents[0];

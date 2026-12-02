@@ -1,6 +1,6 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# 肌图志 · Muscle Atlas
+# 肌图志 · MyoGlyph
 
 交互式全身人体肌肉解剖与健身动作速查工具（Web 版 + 原生微信小程序双端共享纯 TypeScript 核心数据与解剖引擎，零后端服务器，开箱部署）。
 
