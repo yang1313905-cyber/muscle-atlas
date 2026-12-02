@@ -117,8 +117,8 @@ const REALISTIC_FRONT_HALF: RealisticHalfSpec[] = [
     groupId: 'forearms',
     view: 'front',
     leftD:
-      'M 75 247 C 66 269 57 302 51 348 C 55 351 60 351 65 348 C 73 318 81 286 87 262 C 85 253 80 248 75 247 Z',
-    anchorLeft: { x: 68, y: 299 },
+      'M 76 249 C 68 271 61 302 56 346 C 59 349 63 349 66 346 C 74 318 81 286 87 262 C 85 254 81 249 76 249 Z',
+    anchorLeft: { x: 69, y: 299 },
   },
   {
     muscleId: 'forearm_flexors',
@@ -157,16 +157,16 @@ const REALISTIC_FRONT_HALF: RealisticHalfSpec[] = [
     groupId: 'quads',
     view: 'front',
     leftD:
-      'M 119 322 C 112 340 108 360 106 383 C 117 379 128 371 138 361 C 143 356 147 352 150 350 C 139 341 127 332 119 322 Z',
-    anchorLeft: { x: 123, y: 356 },
+      'M 120 323 C 115 340 112 360 110 382 C 119 378 129 370 138 360 C 143 355 147 352 150 350 C 139 341 128 332 120 323 Z',
+    anchorLeft: { x: 124, y: 356 },
   },
   {
     muscleId: 'vastus_lateralis',
     groupId: 'quads',
     view: 'front',
     leftD:
-      'M 106 384 C 103 419 108 460 120 502 C 124 507 129 507 132 502 C 130 469 128 424 129 375 C 122 379 114 383 106 384 Z',
-    anchorLeft: { x: 118, y: 442 },
+      'M 110 384 C 109 419 113 460 121 502 C 125 507 129 507 132 502 C 130 469 128 424 129 375 C 123 379 116 383 110 384 Z',
+    anchorLeft: { x: 120, y: 442 },
   },
   {
     muscleId: 'rectus_femoris',
@@ -273,8 +273,8 @@ const REALISTIC_BACK_HALF: RealisticHalfSpec[] = [
     groupId: 'back',
     view: 'back',
     leftD:
-      'M 114 206 C 118 238 121 272 118 316 C 127 316 136 309 143 296 C 151 280 157 262 166 244 C 163 229 157 217 151 208 C 140 212 127 211 114 206 Z',
-    anchorLeft: { x: 137, y: 262 },
+      'M 118 206 C 122 238 125 272 121 315 C 129 315 137 309 143 296 C 151 280 157 262 166 244 C 163 229 157 217 151 208 C 140 212 129 211 118 206 Z',
+    anchorLeft: { x: 139, y: 262 },
   },
   {
     // Deep bilateral paraspinal muscle column underlying the thoracolumbar fascia

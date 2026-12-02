@@ -266,16 +266,16 @@ const FRONT_HALF_SPECS: HalfRegionSpec[] = [
     muscleId: 'delt_anterior',
     groupId: 'shoulders',
     view: 'front',
-    leftD: 'M 128 134 C 117 136 108 145 104 160 C 102 172 105 184 111 190 C 118 182 124 168 128 154 C 130 146 132 138 128 134 Z',
-    anchorLeft: { x: 115, y: 161 },
+    leftD: 'M 126 135 C 118 137 111 146 108 160 C 106 172 108 183 113 189 C 119 181 123 168 125 154 C 127 146 128 139 126 135 Z',
+    anchorLeft: { x: 116, y: 161 },
   },
   // Deltoid lateral (outer cap)
   {
     muscleId: 'delt_lateral',
     groupId: 'shoulders',
     view: 'front',
-    leftD: 'M 118 132 C 101 135 90 148 88 168 C 87 180 91 191 98 197 C 104 191 106 177 107 162 C 109 147 115 138 122 134 Z',
-    anchorLeft: { x: 97, y: 164 },
+    leftD: 'M 117 132 C 101 135 90 148 88 168 C 87 180 91 191 98 197 C 103 191 104 177 105 162 C 107 147 112 138 119 134 Z',
+    anchorLeft: { x: 96, y: 164 },
   },
   // Pectoralis major - Upper (clavicular)
   {
@@ -330,8 +330,8 @@ const FRONT_HALF_SPECS: HalfRegionSpec[] = [
     muscleId: 'forearm_flexors',
     groupId: 'forearms',
     view: 'front',
-    leftD: 'M 106 266 C 98 266 91 271 88 284 C 82 308 75 336 69 364 C 72 368 78 369 82 365 C 90 342 99 314 107 288 C 110 278 110 269 106 266 Z',
-    anchorLeft: { x: 91, y: 318 },
+    leftD: 'M 103 266 C 96 266 90 271 87 284 C 81 308 74 336 69 362 C 72 365 76 365 80 361 C 87 339 95 313 102 288 C 105 278 106 269 103 266 Z',
+    anchorLeft: { x: 89, y: 316 },
   },
   // Serratus anterior (lateral ribcage scalloped edge)
   {
@@ -386,8 +386,8 @@ const FRONT_HALF_SPECS: HalfRegionSpec[] = [
     muscleId: 'vastus_medialis',
     groupId: 'quads',
     view: 'front',
-    leftD: 'M 159 426 C 158 458 157 486 157 506 C 162 511 168 509 170 501 C 173 479 174 454 173 434 C 168 430 163 428 159 426 Z',
-    anchorLeft: { x: 165, y: 472 },
+    leftD: 'M 159 426 C 158 458 157 486 157 505 C 161 509 166 508 168 500 C 170 479 170 455 169 435 C 166 430 162 428 159 426 Z',
+    anchorLeft: { x: 163, y: 472 },
   },
   // Hip adductors (inner upper thigh)
   {
@@ -462,24 +462,24 @@ const BACK_HALF_SPECS: HalfRegionSpec[] = [
     muscleId: 'rotator_cuff_ext',
     groupId: 'shoulders',
     view: 'back',
-    leftD: 'M 134 165 C 127 177 119 186 113 192 C 116 200 123 204 138 205 C 135 191 134 178 134 165 Z',
-    anchorLeft: { x: 127, y: 190 },
+    leftD: 'M 134 165 C 128 176 122 184 118 190 C 121 198 127 202 138 204 C 135 190 134 178 134 165 Z',
+    anchorLeft: { x: 129, y: 189 },
   },
   // Teres major (bridge above latissimus)
   {
     muscleId: 'teres_major',
     groupId: 'back',
     view: 'back',
-    leftD: 'M 116 198 C 117 206 121 215 129 221 C 138 221 147 219 152 214 C 148 207 136 205 116 198 Z',
-    anchorLeft: { x: 134, y: 211 },
+    leftD: 'M 121 200 C 122 208 125 215 131 221 C 139 221 147 219 152 214 C 148 207 137 205 121 200 Z',
+    anchorLeft: { x: 136, y: 211 },
   },
   // Latissimus dorsi (V-taper back wing)
   {
     muscleId: 'latissimus_dorsi',
     groupId: 'back',
     view: 'back',
-    leftD: 'M 126 221 C 127 248 129 276 125 305 C 135 312 148 314 157 308 C 156 286 158 262 162 243 C 163 232 160 223 154 217 C 145 222 135 223 126 221 Z',
-    anchorLeft: { x: 143, y: 266 },
+    leftD: 'M 129 221 C 130 248 131 276 128 305 C 136 312 148 314 157 308 C 156 286 158 262 162 243 C 163 232 160 223 154 217 C 146 222 137 223 129 221 Z',
+    anchorLeft: { x: 144, y: 266 },
   },
   // Erector spinae (sculpted lower back columns tapering smoothly into sacrum)
   {
@@ -502,8 +502,8 @@ const BACK_HALF_SPECS: HalfRegionSpec[] = [
     muscleId: 'triceps_long',
     groupId: 'triceps',
     view: 'back',
-    leftD: 'M 114 191 C 107 192 105 204 104 222 C 103 234 103 244 107 249 C 115 245 120 232 122 214 C 123 201 120 192 114 191 Z',
-    anchorLeft: { x: 113, y: 220 },
+    leftD: 'M 112 191 C 106 192 104 204 103 222 C 102 234 103 244 107 249 C 113 245 117 232 118 214 C 119 201 117 192 112 191 Z',
+    anchorLeft: { x: 111, y: 220 },
   },
   // Triceps medial head (lower triceps approaching elbow)
   {
@@ -526,8 +526,8 @@ const BACK_HALF_SPECS: HalfRegionSpec[] = [
     muscleId: 'forearm_extensors',
     groupId: 'forearms',
     view: 'back',
-    leftD: 'M 106 271 C 99 271 92 276 89 288 C 82 312 75 339 69 365 C 73 369 78 369 82 365 C 91 342 100 316 107 290 C 110 280 110 273 106 271 Z',
-    anchorLeft: { x: 91, y: 320 },
+    leftD: 'M 103 271 C 96 271 91 276 88 288 C 81 312 74 338 69 362 C 72 365 76 365 80 361 C 88 339 95 315 102 290 C 105 280 105 273 103 271 Z',
+    anchorLeft: { x: 88, y: 318 },
   },
   // Gluteus medius (upper-outer hip shelf)
   {
@@ -566,8 +566,8 @@ const BACK_HALF_SPECS: HalfRegionSpec[] = [
     muscleId: 'hip_adductors',
     groupId: 'adductors',
     view: 'back',
-    leftD: 'M 166 414 C 167 434 167 454 166 472 C 170 470 173 462 174 448 C 176 430 177 415 177 405 C 173 409 170 412 166 414 Z',
-    anchorLeft: { x: 171, y: 438 },
+    leftD: 'M 166 414 C 167 434 167 454 166 471 C 169 469 171 461 172 448 C 173 430 174 416 174 407 C 171 410 169 412 166 414 Z',
+    anchorLeft: { x: 170, y: 438 },
   },
   // Gastrocnemius (upper twin-belly calf)
   {

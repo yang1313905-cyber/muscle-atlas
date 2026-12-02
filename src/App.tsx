@@ -20,6 +20,7 @@ import type {
 import { HeaderBar } from './components/HeaderBar';
 import { BodyMap } from './components/BodyMap';
 import { MuscleDetailPanel } from './components/MuscleDetailPanel';
+import { SourcesDisclaimerSection } from './components/SourcesDisclaimerSection';
 
 export function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
@@ -156,6 +157,8 @@ export function App() {
           }}
         />
       </main>
+
+      <SourcesDisclaimerSection />
     </div>
   );
 }

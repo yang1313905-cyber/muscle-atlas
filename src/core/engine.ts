@@ -1,5 +1,6 @@
 import { DETAILED_MUSCLES, JOINT_ACTIONS, SIMPLE_MUSCLE_GROUPS, STRETCHES } from './anatomyData';
 import { EXERCISES } from './exerciseData';
+import { DATA_SOURCES_INFO, type DataSourcesInfo } from './sourcesData';
 import type {
   DetailedMuscle,
   DetailedMuscleId,
@@ -67,10 +68,11 @@ function rankExercise(
 
   const strongestRole = links.reduce((highest, link) =>
     ROLE_PRIORITY[link.role] > ROLE_PRIORITY[highest] ? link.role : highest, links[0].role);
+  const strongestRoleLinks = links.filter((link) => link.role === strongestRole);
   return {
     exercise,
     matchedRole: strongestRole,
-    matchedEffectiveness: Math.max(...links.map((link) => link.effectiveness)),
+    matchedEffectiveness: Math.max(...strongestRoleLinks.map((link) => link.effectiveness)),
     matchedMuscleIds: links.map((link) => link.muscleId),
   };
 }
@@ -200,6 +202,10 @@ export function mapSelectionAcrossModes(
     }
   }
   return { mode: 'detailed', id: group.childMuscles[0] };
+}
+
+export function getDataSourcesInfo(): DataSourcesInfo {
+  return DATA_SOURCES_INFO;
 }
 
 export function getCatalogStats(): {

@@ -101,9 +101,20 @@ export function MuscleDetailPanel({
   );
 
   // Lookup across ALL 75 joint actions so compound exercises never lose non-target joint actions (e.g. elbow extension in bench press)
+  const allJointActions = useMemo(() => getAllJointActions(false), []);
   const jointActionNameMap = useMemo(
-    () => new Map(getAllJointActions(false).map((j) => [j.id, `${j.jointZh}·${j.actionZh}`])),
-    [],
+    () => new Map(allJointActions.map((j) => [j.id, `${j.jointZh}·${j.actionZh}`])),
+    [allJointActions],
+  );
+  const jointActionMuscleMap = useMemo(
+    () =>
+      new Map(
+        allJointActions.map((j) => [
+          j.id,
+          new Set(j.sourceMuscles.flatMap((sm) => sm.mappedMuscleIds ?? [])),
+        ]),
+      ),
+    [allJointActions],
   );
 
   const filteredRelated = useMemo(() => {
@@ -277,8 +288,8 @@ export function MuscleDetailPanel({
               </h3>
               <span>
                 {result.bestExercises.length > 8 && !showAllBest
-                  ? `显示前 8 / 共 ${result.bestExercises.length} 个主攻动作`
-                  : `共 ${result.bestExercises.length} 个主攻动作 · 按效率排序`}
+                  ? `显示前 8 / 共 ${result.bestExercises.length} 个主攻动作${result.target.mode === 'simple' ? ' · 精选优先' : ''}`
+                  : `共 ${result.bestExercises.length} 个主攻动作 · ${result.target.mode === 'simple' ? '精选优先 · 按效率排序' : '按效率排序'}`}
               </span>
             </div>
 
@@ -298,6 +309,7 @@ export function MuscleDetailPanel({
                       isHeatmapActive={activeHeatmapExerciseId === item.exercise.id}
                       onToggleHeatmap={() => onToggleHeatmap(item.exercise.id)}
                       jointActionNameMap={jointActionNameMap}
+                      jointActionMuscleMap={jointActionMuscleMap}
                       showMatchedSubmuscles={result.target.mode === 'simple'}
                     />
                   ))}
@@ -365,6 +377,7 @@ export function MuscleDetailPanel({
                     isHeatmapActive={activeHeatmapExerciseId === item.exercise.id}
                     onToggleHeatmap={() => onToggleHeatmap(item.exercise.id)}
                     jointActionNameMap={jointActionNameMap}
+                    jointActionMuscleMap={jointActionMuscleMap}
                     showMatchedSubmuscles={result.target.mode === 'simple'}
                   />
                 ))}
@@ -505,7 +518,7 @@ export function MuscleDetailPanel({
                           {isPrimaryStretch ? '主拉目标' : '兼顾辅拉'}
                         </span>
                         <span className="meta-pill">
-                          {st.source === 'pdf_stretching_collection' ? '原拉伸合集' : 'P1 补全'}
+                          {st.source === 'pdf_stretching_collection' ? '原拉伸合集' : '科普补全'}
                         </span>
                       </div>
                     </div>
@@ -564,6 +577,7 @@ interface ExerciseCardProps {
   isHeatmapActive: boolean;
   onToggleHeatmap: () => void;
   jointActionNameMap: Map<string, string>;
+  jointActionMuscleMap: Map<string, Set<DetailedMuscleId>>;
   showMatchedSubmuscles: boolean;
 }
 
@@ -574,6 +588,7 @@ function ExerciseCard({
   isHeatmapActive,
   onToggleHeatmap,
   jointActionNameMap,
+  jointActionMuscleMap,
   showMatchedSubmuscles,
 }: ExerciseCardProps) {
   const { exercise, matchedRole, matchedEffectiveness, matchedMuscleIds } = item;
@@ -585,6 +600,12 @@ function ExerciseCard({
   const resistedJointLabels = (exercise.resistedJointActionIds ?? [])
     .map((id) => jointActionNameMap.get(id))
     .filter((v): v is string => Boolean(v));
+
+  const primaryIds = exercise.muscles.filter((m) => m.role === 'primary').map((m) => m.muscleId);
+  const primaryInDynamic = exercise.jointActionIds.some((jid) =>
+    primaryIds.some((mid) => jointActionMuscleMap.get(jid)?.has(mid)),
+  );
+  const isIsometricPrimary = resistedJointLabels.length > 0 && !primaryInDynamic;
 
   const biliUrl = exercise.media?.videoSearchQuery
     ? `https://search.bilibili.com/all?keyword=${encodeURIComponent(exercise.media.videoSearchQuery)}`
@@ -670,14 +691,23 @@ function ExerciseCard({
 
       {expanded && (
         <div className="exercise-expanded">
+          {isIsometricPrimary && resistedJointLabels.length > 0 && (
+            <div>
+              <strong>主攻等长抗阻（核心稳定）：</strong>
+              <span style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>
+                {resistedJointLabels.map((lbl) => `抗${lbl}`).join(' / ')}
+              </span>
+            </div>
+          )}
+
           {jointLabels.length > 0 && (
             <div>
-              <strong>核心关节活动：</strong>
+              <strong>{isIsometricPrimary ? '配合动态关节：' : '核心关节活动：'}</strong>
               <span style={{ color: 'var(--text-secondary)' }}>{jointLabels.join(' / ')}</span>
             </div>
           )}
 
-          {resistedJointLabels.length > 0 && (
+          {!isIsometricPrimary && resistedJointLabels.length > 0 && (
             <div>
               <strong>等长稳定（对抗）：</strong>
               <span style={{ color: 'var(--text-secondary)' }}>

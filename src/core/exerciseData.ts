@@ -36,7 +36,7 @@ export const EXERCISES: Exercise[] = [
       [['delt_anterior', 74], ['triceps_lateral', 73], ['triceps_medial', 68], ['triceps_long', 66]],
       [['rotator_cuff_ext', 50], ['trap_middle', 44], ['forearm_flexors', 42]]),
     cues: ['脚踩稳，肩胛在凳面后收并固定。', '手腕叠在前臂上，杠铃落向胸骨下段再推回。'],
-    pitfall: '避免肘与躯干张成直角，重组用安全架或保护者。',
+    pitfall: '避免肘与躯干张成直角，大重量组用安全架或保护者。',
     whyEffective: '上臂在负荷下水平内收，动员胸大肌各束，肱三头肌同时完成伸肘。',
   }),
   exercise({
@@ -748,7 +748,7 @@ export const EXERCISES: Exercise[] = [
       [['gluteus_medius', 69], ['erector_spinae', 48], ['obliques', 48], ['soleus', 40]]),
     cues: ['后脚轻放矮凳，前脚整脚踩稳，躯干略前倾。', '沿前脚的方向屈膝下沉（踝自然背屈），再用前腿蹬起回中立。'],
     pitfall: '避免用后脚蹬凳或让骨盆向一侧翻转。',
-    whyEffective: '单侧承担体重使前腿臀大肌伸髋、股肌伸膝，臀中肌同时稳定骨盆。',
+    whyEffective: '单侧承担体重使前腿臀大肌伸髋、股四头肌伸膝，臀中肌同时稳定骨盆。',
   }),
   exercise({
     id: 'dumbbell_reverse_lunge', nameZh: '哑铃反向箭步蹲', nameEn: 'Dumbbell Reverse Lunge',
@@ -760,7 +760,7 @@ export const EXERCISES: Exercise[] = [
       [['gluteus_medius', 62], ['obliques', 46], ['erector_spinae', 44]]),
     cues: ['两手持铃，后撤一步并让前脚踩实。', '后膝向地面下沉，前腿蹬起伸髋伸膝回到原位。'],
     pitfall: '避免重心落在后脚，或站起时让前膝向内塌。',
-    whyEffective: '前腿从屈髋屈膝位站回直立，臀大肌与股肌共同抗阻，单侧站姿也要求骨盆稳定。',
+    whyEffective: '前腿从屈髋屈膝位站回直立，臀大肌与股四头肌共同抗阻，单侧站姿也要求骨盆稳定。',
   }),
   exercise({
     id: 'barbell_back_squat', nameZh: '杠铃后深蹲', nameEn: 'Barbell Back Squat',
@@ -771,8 +771,8 @@ export const EXERCISES: Exercise[] = [
       [['hip_adductors', 78], ['rectus_femoris', 64], ['soleus', 57], ['biceps_femoris', 52], ['semitendinosus_membranosus', 52]],
       [['erector_spinae', 75], ['obliques', 58], ['rectus_abdominis', 54], ['gluteus_medius', 51]]),
     cues: ['把杠架在上背，脚掌三点压实并先收紧腹部。', '下蹲时屈髋屈膝并伴随踝背屈，起身同步伸膝伸髋并让踝回向中立。'],
-    pitfall: '重组用安全挡，避免起身时臀部比胸口过早抬高。',
-    whyEffective: '离开低位时需要较大的髋伸与膝伸力矩，让臀大肌和股肌承担主要负荷。',
+    pitfall: '大重量组用安全挡，避免起身时臀部比胸口过早抬高。',
+    whyEffective: '离开低位时需要较大的髋伸与膝伸力矩，让臀大肌和股四头肌承担主要负荷。',
   }),
   exercise({
     id: 'goblet_squat', nameZh: '高脚杯深蹲', nameEn: 'Goblet Squat',
@@ -784,7 +784,7 @@ export const EXERCISES: Exercise[] = [
       [['erector_spinae', 56], ['rectus_abdominis', 52], ['obliques', 47], ['forearm_flexors', 44]]),
     cues: ['双手将哑铃或壶铃抱在胸前，脚掌踩稳。', '让膝沿脚尖方向下蹲至可控深度，再伸膝伸髋站起。'],
     pitfall: '避免把重物放得离胸太远，防止身体被拉向前方。',
-    whyEffective: '前置配重帮助保持躯干较直，股肌在屈膝较深时仍需产生伸膝力矩。',
+    whyEffective: '前置配重帮助保持躯干较直，股四头肌在屈膝较深时仍需产生伸膝力矩。',
   }),
   exercise({
     id: 'hack_squat', nameZh: '哈克深蹲', nameEn: 'Hack Squat',
@@ -808,7 +808,7 @@ export const EXERCISES: Exercise[] = [
       [['rectus_abdominis', 43], ['gluteus_medius', 40], ['erector_spinae', 36]]),
     cues: ['脚掌对称踩台（脚位高低会影响踝关节活动幅度），臀和腰背贴稳靠垫。', '让膝沿脚尖方向屈曲，保持骨盆稳定再向上蹬起伸膝伸髋。'],
     pitfall: '下降至腰背即将卷起前就停，避免在顶端猛锁膝。',
-    whyEffective: '器械承担平衡要求，股肌与臀大肌可在受控伸膝伸髋中对抗较大负荷，踝行程随踏板与脚位变化。',
+    whyEffective: '器械承担平衡要求，股四头肌与臀大肌可在受控伸膝伸髋中对抗较大负荷，踝行程随踏板与脚位变化。',
   }),
   exercise({
     id: 'seated_leg_extension', nameZh: '坐姿腿屈伸', nameEn: 'Seated Leg Extension',
@@ -871,7 +871,7 @@ export const EXERCISES: Exercise[] = [
       [['gluteus_medius', 58], ['obliques', 55], ['latissimus_dorsi', 50], ['rectus_abdominis', 49]]),
     cues: ['宽站、脚尖略外，双手在膝内抓杠，膝盖朝脚尖方向。', '收紧躯干后向地面蹬，用髋膝一起伸直站起。'],
     pitfall: '选择能保持脚掌踩实的站距，过宽会妨碍膝髋稳定。',
-    whyEffective: '宽站髋屈位让内收肌群中的大收肌后部与臀大肌主导髋伸，较直躯干便于股肌伸膝，竖脊肌等长抗屈。',
+    whyEffective: '宽站髋屈位让内收肌群中的大收肌后部与臀大肌主导髋伸，较直躯干便于股四头肌伸膝，竖脊肌等长抗屈。',
   }),
   // Maeo et al. compared seated and prone leg curls at different hamstring lengths: PMID 33009197.
   exercise({

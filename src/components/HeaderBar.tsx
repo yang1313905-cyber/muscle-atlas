@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CalendarClock, Layers, Moon, Search, Sparkles, Sun, X } from 'lucide-react';
+import { BookMarked, Layers, Moon, Search, Sparkles, Sun, X } from 'lucide-react';
 import type { DetailMode, DetailedMuscleId, GlobalSearchResult, SimpleGroupId } from '../core/types';
 import { searchCatalog } from '../core/engine';
 
@@ -204,10 +204,14 @@ export function HeaderBar({
           )}
         </div>
 
-        <div className="plan-soon-pill" title="已预留数据结构，待接入你的超级套表健身计划">
-          <CalendarClock size={14} />
-          <span>训练计划 · 待接入套表</span>
-        </div>
+        <a
+          href="#sources-disclaimer"
+          className="sources-nav-pill"
+          title="查看本图谱所有解剖、拉伸、视频方法论来源与科普免责声明"
+        >
+          <BookMarked size={14} />
+          <span>来源与免责</span>
+        </a>
 
         <button
           type="button"

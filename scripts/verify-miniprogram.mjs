@@ -202,12 +202,37 @@ function instantiatePage(def) {
 }
 
 const page = instantiatePage(capturedPageDef);
+// A11 guard: initial static data.stats.stretchCount must match runtime core catalog count
+assert.equal(
+  capturedPageDef.data.stats.stretchCount,
+  core.getCatalogStats().stretchCount,
+  'Initial page.data.stats.stretchCount must match core.getCatalogStats().stretchCount',
+);
 page.onLoad();
 assert.equal(page.data.detailTitleZh, '胸肌');
 assert.ok(page.data.bestCards.length > 0);
 assert.equal(page.data.bestCards[0].showPose, true);
+assert.ok(page.data.bestMetaText.includes('精选优先'), 'Simple mode bestMetaText must clarify featured-first ordering');
+assert.ok(page.data.dataSourcesInfo && page.data.dataSourcesInfo.sources.length >= 4, 'Must load >= 4 structured data sources');
+assert.ok(page.data.dataSourcesInfo.disclaimers.length >= 3, 'Must load >= 3 disclaimer clauses');
 assert.ok(page.onShareAppMessage().title.includes('胸肌'));
-assert.ok(page.onShareTimeline().title.includes('胸肌'));
+assert.equal(page.onShareAppMessage().path, '/pages/index/index?mode=simple&id=chest');
+assert.equal(page.onShareTimeline().query, 'mode=simple&id=chest');
+
+// A03 guard: deep-link query params must restore muscle selection & auto-flip view
+const deepPage = instantiatePage(capturedPageDef);
+deepPage.onLoad({ mode: 'detailed', id: 'soleus' });
+assert.equal(deepPage.data.mode, 'detailed');
+assert.equal(deepPage.data.selection.id, 'soleus');
+assert.equal(deepPage.data.view, 'back', 'Deep-linking back-only muscle must flip to back view');
+assert.equal(deepPage.onShareAppMessage().path, '/pages/index/index?mode=detailed&id=soleus');
+assert.equal(deepPage.onShareTimeline().query, 'mode=detailed&id=soleus');
+
+// A13 guard: isometric primary core exercise (pallof_press) must flag isIsometricPrimary=true
+const obliquesPage = instantiatePage(capturedPageDef);
+obliquesPage.onLoad({ mode: 'detailed', id: 'obliques' });
+const pallofCard = obliquesPage.data.bestCards.find((c) => c.id === 'pallof_press');
+assert.ok(pallofCard && pallofCard.isIsometricPrimary === true, 'pallof_press must flag isIsometricPrimary');
 
 // Visit ALL 14 simple groups
 for (const g of page.data.simpleGroups) {
@@ -217,12 +242,13 @@ for (const g of page.data.simpleGroups) {
   assert.ok(page.data.stretchCards.length >= 1, `No stretches for group ${g.id}`);
 }
 
-// Visit ALL 37 detailed muscles
+// Visit ALL 37 detailed muscles (A10 guard: EVERY detailed muscle now has >= 1 stretch too!)
 for (const m of page.data.detailedMuscles) {
   page.onSelectDetailed({ detail: { id: m.id } });
   assert.equal(page.data.selection.id, m.id);
   assert.ok(page.data.bestCards.length >= 2, `Expected >=2 bestCards for muscle ${m.id}`);
   assert.ok(page.data.jointActionCards.length >= 1, `Expected >=1 jointAction for muscle ${m.id}`);
+  assert.ok(page.data.stretchCards.length >= 1, `Expected >=1 stretch for muscle ${m.id}`);
 }
 
 // Mode toggle, theme toggle, search, heatmap, clipboard success & privacy-denied fallback

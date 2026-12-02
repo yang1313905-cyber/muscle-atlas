@@ -37,7 +37,7 @@ function joint(
     fitnessCore,
     sourceMuscles,
     errataNote: [
-      sourceIsSummary && '审校稿仅列活动摘要，参与肌肉按标准解剖补录。',
+      sourceIsSummary && '参考附录仅列该关节活动摘要，具体参与肌肉已按标准解剖学补全。',
       errataNote,
     ].filter(Boolean).join('') || undefined,
   });
@@ -66,7 +66,7 @@ export const JOINT_ACTIONS: JointActionEntry[] = [
     muscle('胸大肌', ['pec_upper'], '上部肌束'),
     muscle('肱二头肌', ['biceps_brachii']),
     muscle('喙肱肌'),
-  ], '肩屈只映射三角肌前束。'),
+  ], '三角肌中仅前束参与肩屈（中束、后束不参与）。'),
   shoulder('shoulder_extension', '伸', '屈', [
     muscle('三角肌', ['delt_posterior'], '后部肌束'),
     muscle('背阔肌', ['latissimus_dorsi']),
@@ -322,7 +322,9 @@ export const JOINT_ACTIONS: JointActionEntry[] = [
   pelvis('pelvic_anterior_tilt', '前倾（向下旋转）', '后倾', [
     muscle('腰大肌', ['hip_flexors']), muscle('髂肌', ['hip_flexors']),
     muscle('背阔肌', ['latissimus_dorsi'], '辅助'),
-  ]),
+    muscle('竖脊肌', ['erector_spinae'], '解剖补注：腰段协同前倾骨盆'),
+    muscle('股直肌', ['rectus_femoris'], '解剖补注：屈髋协同'),
+  ], '原表漏列竖脊肌与股直肌的协同前倾作用，已按标准运动解剖学补注。'),
   pelvis('pelvic_posterior_tilt', '后倾（向上旋转）', '前倾', [
     muscle('股二头肌', ['biceps_femoris'], '长头'), muscle('半腱肌', ['semitendinosus_membranosus']),
     muscle('半膜肌', ['semitendinosus_membranosus']), muscle('腹直肌', ['rectus_abdominis']), muscle('腰小肌'),
@@ -332,7 +334,9 @@ export const JOINT_ACTIONS: JointActionEntry[] = [
   ], '原表漏列臀大肌与腹斜肌，已按解剖补注；足固定臀桥由臀大肌与腘绳肌拉动，卷腹类则由腹直肌与腹斜肌协同主导。'),
   pelvis('pelvic_lateral_tilt', '横向倾斜（上提）', undefined, [
     muscle('腰方肌', undefined, '单侧'), muscle('背阔肌', ['latissimus_dorsi'], '辅助'),
-  ]),
+    muscle('臀中肌', ['gluteus_medius'], '解剖补注：支撑侧闭链收缩上提对侧骨盆'),
+    muscle('腹斜肌', ['obliques'], '解剖补注：同侧腹外/腹内斜肌协同上提骨盆'),
+  ], '原表仅列腰方肌与背阔肌，已按标准运动解剖学补注支撑侧臀中肌与同侧腹斜肌的协同上提作用。'),
   hip('hip_flexion', '屈', '伸', [
     muscle('腰大肌', ['hip_flexors']), muscle('髂肌', ['hip_flexors']),
     muscle('阔筋膜张肌', ['hip_flexors']), muscle('缝匠肌', ['hip_flexors']),
@@ -895,4 +899,16 @@ export const STRETCHES: StretchItem[] = [
     '肘轻伸，双手向后下方延长并略微离开身体，肩前出现轻拉感后保持。',
     '胸廓保持在骨盆上方，避免挺腰或硬抬双手。',
     '用肩伸展拉长前束，同时伸展胸前与上臂前侧。'),
+  supplementedStretch('behind_back_lateral_delt_stretch', '背后低位斜下拉肩中束',
+    ['delt_lateral'], ['trap_upper'],
+    '自然站稳，将待拉伸侧手臂放松垂于身后，另一手绕到背后轻握其手腕。',
+    '保持双肩下沉、胸口朝前，用对侧手把该手臂向斜后下方温和带过中线，感受肩外侧轻拉感后换侧。',
+    '避免耸肩或强行扭转肩关节，肩峰下方出现夹挤痛时减小牵拉幅度。',
+    '在肩关节温和内收位拉长三角肌中束，并附带放松同侧上斜方肌。'),
+  supplementedStretch('overhead_reach_lower_trap_stretch', '坐姿斜前上伸展下斜方肌',
+    ['trap_lower'], ['rhomboids', 'latissimus_dorsi'],
+    '坐稳并保持骨盆中立，双手在身前交握、掌心朝前，颈部自然放松。',
+    '呼气时将双手沿斜前上方缓缓推远，让双侧肩胛骨自然前引并略微上提，感受中下背肩胛内下缘温和牵拉。',
+    '避免过度耸肩压迫颈部或塌腰借力，呼吸保持平稳均匀。',
+    '通过肩胛骨前引与温和上提拉长斜方肌下束，并兼顾菱形肌与背阔肌上缘。'),
 ];

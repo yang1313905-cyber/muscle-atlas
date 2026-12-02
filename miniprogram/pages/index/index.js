@@ -60,12 +60,13 @@ Page({
 
     simpleGroups: [],
     detailedMuscles: [],
+    dataSourcesInfo: null,
     stats: {
       simpleGroupCount: 14,
       detailedMuscleCount: 37,
       exerciseCount: 104,
       jointActionCount: 75,
-      stretchCount: 34,
+      stretchCount: 31,
     },
 
     // Search state
@@ -95,35 +96,86 @@ Page({
     stretchCards: [],
   },
 
-  onLoad() {
+  onLoad(options) {
     this._expandedMap = {};
     this._poseOpenMap = {};
     this._jointNameMap = {};
+    this._jointMuscleMap = {};
     core.getAllJointActions(false).forEach((j) => {
       this._jointNameMap[j.id] = `${j.jointZh}·${j.actionZh}`;
+      const mMap = {};
+      (j.sourceMuscles || []).forEach((sm) => {
+        (sm.mappedMuscleIds || []).forEach((mid) => {
+          mMap[mid] = true;
+        });
+      });
+      this._jointMuscleMap[j.id] = mMap;
     });
 
     const simpleGroups = core.getSimpleGroups();
     const detailedMuscles = core.getDetailedMuscles();
     const stats = core.getCatalogStats();
+    const dataSourcesInfo = core.getDataSourcesInfo();
 
-    this.setData({ simpleGroups, detailedMuscles, stats });
+    let nextMode = this.data.mode;
+    let nextSelection = this.data.selection;
+    let nextView = this.data.view;
+
+    const queryMode = options && options.mode;
+    const queryId = options && options.id ? decodeURIComponent(String(options.id)) : '';
+    if (queryMode === 'simple' && queryId) {
+      const matchedGroup = simpleGroups.find((g) => g.id === queryId);
+      if (matchedGroup) {
+        nextMode = 'simple';
+        nextSelection = { mode: 'simple', id: matchedGroup.id };
+        if (matchedGroup.views && matchedGroup.views.length > 0 && !matchedGroup.views.includes(nextView)) {
+          nextView = matchedGroup.views[0];
+        }
+      }
+    } else if (queryMode === 'detailed' && queryId) {
+      const matchedMuscle = detailedMuscles.find((m) => m.id === queryId);
+      if (matchedMuscle) {
+        nextMode = 'detailed';
+        nextSelection = { mode: 'detailed', id: matchedMuscle.id };
+        if (matchedMuscle.views && matchedMuscle.views.length > 0 && !matchedMuscle.views.includes(nextView)) {
+          nextView = matchedMuscle.views[0];
+        }
+      }
+    }
+
+    this.setData({
+      simpleGroups,
+      detailedMuscles,
+      stats,
+      dataSourcesInfo,
+      mode: nextMode,
+      selection: nextSelection,
+      view: nextView,
+    });
     this.syncNavigationTheme(this.data.theme);
     this.recomputeView();
   },
 
   onShareAppMessage() {
+    const sel = this.data.selection || { mode: 'simple', id: 'chest' };
     const title = this.data.detailTitleZh
       ? `肌图志：查看「${this.data.detailTitleZh}」锻炼动作、解剖与拉伸`
       : '肌图志 · 交互式人体肌肉动作图谱';
-    return { title, path: '/pages/index/index' };
+    return {
+      title,
+      path: `/pages/index/index?mode=${sel.mode}&id=${encodeURIComponent(sel.id)}`,
+    };
   },
 
   onShareTimeline() {
+    const sel = this.data.selection || { mode: 'simple', id: 'chest' };
     const title = this.data.detailTitleZh
       ? `肌图志：${this.data.detailTitleZh}锻炼动作与解剖拉伸`
       : '肌图志 · 人体肌肉动作图谱';
-    return { title };
+    return {
+      title,
+      query: `mode=${sel.mode}&id=${encodeURIComponent(sel.id)}`,
+    };
   },
 
   syncNavigationTheme(theme) {
@@ -174,6 +226,15 @@ Page({
       .filter(Boolean)
       .map((lbl) => `抗${lbl}`);
 
+    const primaryIds = (exercise.muscles || [])
+      .filter((m) => m.role === 'primary')
+      .map((m) => m.muscleId);
+    const primaryInDynamic = (exercise.jointActionIds || []).some((jid) => {
+      const mSet = this._jointMuscleMap && this._jointMuscleMap[jid];
+      return Boolean(mSet && primaryIds.some((mid) => mSet[mid]));
+    });
+    const isIsometricPrimary = resistedLabels.length > 0 && !primaryInDynamic;
+
     const submuscleLabels =
       this.data.mode === 'simple'
         ? (matchedMuscleIds || []).slice(0, 3).map((mid) => core.getDetailedMuscleById(mid).shortLabelZh)
@@ -197,6 +258,7 @@ Page({
       pitfall: exercise.pitfall || '',
       jointLabelText: jointLabels.join(' / '),
       resistedLabelText: resistedLabels.join(' / '),
+      isIsometricPrimary,
       allMuscles: (exercise.muscles || []).map((m) => ({
         muscleId: m.muscleId,
         role: m.role,
@@ -271,10 +333,11 @@ Page({
       this.formatExerciseCard(item, 'all', idx, false),
     );
 
+    const isSimpleMode = selection.mode === 'simple';
     const bestMetaText =
       result.bestExercises.length > 8 && !showAllBest
-        ? `显示前 8 / 共 ${result.bestExercises.length} 个`
-        : `共 ${result.bestExercises.length} 个 · 按效率排序`;
+        ? `显示前 8 / 共 ${result.bestExercises.length} 个${isSimpleMode ? ' · 精选优先' : ''}`
+        : `共 ${result.bestExercises.length} 个 · ${isSimpleMode ? '精选优先 · 按效率排序' : '按效率排序'}`;
 
     const jointActionCards = result.jointActions.map((ja) => ({
       id: ja.id,
@@ -312,7 +375,7 @@ Page({
         id: st.id,
         nameZh: st.nameZh,
         isPrimary,
-        sourceLabel: st.source === 'pdf_stretching_collection' ? '原拉伸合集' : 'P1 补全',
+        sourceLabel: st.source === 'pdf_stretching_collection' ? '原拉伸合集' : '科普补全',
         setup: st.setup,
         execution: st.execution,
         benefit: st.benefit,
@@ -498,6 +561,32 @@ Page({
 
   onJumpToDetail() {
     wx.pageScrollTo({ selector: '#detail-anchor', duration: 280 });
+  },
+
+  onJumpToSources() {
+    wx.pageScrollTo({ selector: '#sources-anchor', duration: 280 });
+  },
+
+  onCopySourceUrl(e) {
+    const url = e.currentTarget.dataset.url;
+    if (!url) return;
+    wx.setClipboardData({
+      data: url,
+      success() {
+        wx.showToast({
+          title: '已复制参考链接',
+          icon: 'success',
+          duration: 1800,
+        });
+      },
+      fail() {
+        wx.showToast({
+          title: '可长按上方链接复制',
+          icon: 'none',
+          duration: 2200,
+        });
+      },
+    });
   },
 
   // Detail Hero Jumps

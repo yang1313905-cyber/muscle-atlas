@@ -8,9 +8,11 @@ export type PoseViewTag = '侧视示意' | '正视示意' | '俯视示意';
 
 export type PoseSceneId =
   | 'bench_flat'
+  | 'bench_close_grip'
   | 'bench_incline'
   | 'bench_decline'
   | 'push_up'
+  | 'push_up_close_grip'
   | 'push_up_elevated'
   | 'push_up_scapular'
   | 'chest_dip'
@@ -29,6 +31,7 @@ export type PoseSceneId =
   | 'cable_external_rotation'
   | 'side_lying_external_rotation'
   | 'pull_up'
+  | 'chin_up'
   | 'scapular_pull_up'
   | 'dead_hang'
   | 'lat_pulldown'
@@ -43,12 +46,15 @@ export type PoseSceneId =
   | 'cable_y_raise'
   | 'wall_slide'
   | 'standing_curl'
+  | 'hammer_curl'
+  | 'reverse_curl'
   | 'incline_curl'
   | 'preacher_curl'
   | 'triceps_pushdown'
   | 'overhead_triceps'
   | 'lying_triceps'
   | 'wrist_curl'
+  | 'wrist_extension'
   | 'wrist_roller'
   | 'farmer_carry'
   | 'suitcase_carry'
@@ -76,6 +82,7 @@ export type PoseSceneId =
   | 'seated_psoas_march'
   | 'cable_kickback'
   | 'standing_calf_raise'
+  | 'single_leg_calf_raise'
   | 'seated_calf_raise'
   | 'bent_knee_calf_raise'
   | 'wall_tibialis_raise'
@@ -283,7 +290,7 @@ export const EXERCISE_POSE_MAP: Record<string, ExercisePoseConfig> = {
 
   // Back & Traps
   pull_up: { scene: 'pull_up', prop: 'bodyweight', viewTag: '正视示意', phases: ['控制下放', '正握拉起'], idleT: 0.65 },
-  chin_up: { scene: 'pull_up', prop: 'bodyweight', viewTag: '正视示意', phases: ['控制下放', '反握拉起'], idleT: 0.65 },
+  chin_up: { scene: 'chin_up', prop: 'bodyweight', viewTag: '正视示意', phases: ['控制下放', '反握拉起'], idleT: 0.65 },
   lat_pulldown: { scene: 'lat_pulldown', prop: 'cable', viewTag: '正视示意', phases: ['控制还原', '拉至上胸'], idleT: 0.68 },
   seated_cable_row: { scene: 'seated_row', prop: 'cable', viewTag: '侧视示意', phases: ['前伸还原', '后拉收背'], idleT: 0.68 },
   one_arm_dumbbell_row: { scene: 'one_arm_row', prop: 'dumbbell', viewTag: '侧视示意', phases: ['直臂下放', '拉向髋侧'], idleT: 0.68 },
@@ -304,18 +311,18 @@ export const EXERCISE_POSE_MAP: Record<string, ExercisePoseConfig> = {
   preacher_curl: { scene: 'preacher_curl', prop: 'barbell', viewTag: '侧视示意', phases: ['控制下放', '贴垫弯举'], idleT: 0.65 },
   cable_curl: { scene: 'standing_curl', prop: 'cable', viewTag: '侧视示意', phases: ['控制回放', '保持反握弯举'], idleT: 0.68 },
   band_curl: { scene: 'standing_curl', prop: 'band', viewTag: '侧视示意', phases: ['控制回放', '保持旋后握拉起'], idleT: 0.68 },
-  dumbbell_hammer_curl: { scene: 'standing_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['控制下放', '中立锤式弯举'], idleT: 0.68 },
-  dumbbell_reverse_curl: { scene: 'standing_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['控制下放', '正握旋前弯举'], idleT: 0.68 },
+  dumbbell_hammer_curl: { scene: 'hammer_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['控制下放', '中立锤式弯举'], idleT: 0.68 },
+  dumbbell_reverse_curl: { scene: 'reverse_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['控制下放', '正握旋前弯举'], idleT: 0.68 },
   cable_triceps_pushdown: { scene: 'triceps_pushdown', prop: 'cable', viewTag: '侧视示意', phases: ['控制屈肘', '下压伸直'], idleT: 0.7 },
   overhead_cable_triceps_extension: { scene: 'overhead_triceps', prop: 'cable', viewTag: '侧视示意', phases: ['屈肘拉长', '过头伸直'], idleT: 0.68 },
-  close_grip_bench_press: { scene: 'bench_flat', prop: 'barbell', viewTag: '侧视示意', phases: ['夹肘下放', '推起伸肘'], idleT: 0.68 },
+  close_grip_bench_press: { scene: 'bench_close_grip', prop: 'barbell', viewTag: '侧视示意', phases: ['夹肘下放', '推起伸肘'], idleT: 0.68 },
   lying_dumbbell_triceps_extension: { scene: 'lying_triceps', prop: 'dumbbell', viewTag: '侧视示意', phases: ['屈肘贴额', '向上伸肘'], idleT: 0.65 },
-  close_grip_push_up: { scene: 'push_up', prop: 'bodyweight', viewTag: '侧视示意', phases: ['夹肘下放', '推起伸肘'], idleT: 0.38 },
+  close_grip_push_up: { scene: 'push_up_close_grip', prop: 'bodyweight', viewTag: '侧视示意', phases: ['夹肘下放', '推起伸肘'], idleT: 0.38 },
   overhead_dumbbell_triceps_extension: { scene: 'overhead_triceps', prop: 'dumbbell', viewTag: '侧视示意', phases: ['屈肘下放', '过头伸直'], idleT: 0.68 },
   band_triceps_pushdown: { scene: 'triceps_pushdown', prop: 'band', viewTag: '侧视示意', phases: ['控制屈肘', '下压伸直'], idleT: 0.7 },
   dumbbell_wrist_curl: { scene: 'wrist_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['松腕下垂', '屈腕卷起'], idleT: 0.7 },
-  dumbbell_reverse_wrist_curl: { scene: 'wrist_curl', prop: 'dumbbell', viewTag: '侧视示意', phases: ['手背下放', '伸腕抬起'], idleT: 0.7 },
-  band_wrist_extension: { scene: 'wrist_curl', prop: 'band', viewTag: '侧视示意', phases: ['控制回放', '抗阻伸腕'], idleT: 0.7 },
+  dumbbell_reverse_wrist_curl: { scene: 'wrist_extension', prop: 'dumbbell', viewTag: '侧视示意', phases: ['手背下放', '伸腕抬起'], idleT: 0.7 },
+  band_wrist_extension: { scene: 'wrist_extension', prop: 'band', viewTag: '侧视示意', phases: ['控制回放', '抗阻伸腕'], idleT: 0.7 },
   wrist_roller: { scene: 'wrist_roller', prop: 'dumbbell', viewTag: '侧视示意', phases: ['缓慢下放', '交替卷起'], idleT: 0.65 },
   farmer_carry: { scene: 'farmer_carry', prop: 'dumbbell', viewTag: '正视示意', phases: ['稳步迈进', '核心锁定'], idleT: 0.5 },
   dead_hang: { scene: 'dead_hang', prop: 'bodyweight', viewTag: '正视示意', phases: ['稳定抓握', '静态悬垂'], idleT: 0.5 },
@@ -347,7 +354,7 @@ export const EXERCISE_POSE_MAP: Record<string, ExercisePoseConfig> = {
   cable_glute_kickback: { scene: 'cable_kickback', prop: 'cable', viewTag: '侧视示意', phases: ['控制收回', '后蹬伸髋'], idleT: 0.72 },
   standing_calf_raise: { scene: 'standing_calf_raise', prop: 'machine', viewTag: '侧视示意', phases: ['脚跟下沉', '直膝踮起'], idleT: 0.72 },
   seated_calf_raise: { scene: 'seated_calf_raise', prop: 'machine', viewTag: '侧视示意', phases: ['脚跟下沉', '屈膝踮起'], idleT: 0.72 },
-  single_leg_calf_raise: { scene: 'standing_calf_raise', prop: 'bodyweight', viewTag: '侧视示意', phases: ['脚跟下沉', '单腿踮起'], idleT: 0.72 },
+  single_leg_calf_raise: { scene: 'single_leg_calf_raise', prop: 'bodyweight', viewTag: '侧视示意', phases: ['脚跟下沉', '单腿踮起'], idleT: 0.72 },
   bent_knee_calf_raise: { scene: 'bent_knee_calf_raise', prop: 'bodyweight', viewTag: '侧视示意', phases: ['微蹲沉跟', '屈膝踮起'], idleT: 0.72 },
   wall_tibialis_raise: { scene: 'wall_tibialis_raise', prop: 'bodyweight', viewTag: '侧视示意', phases: ['脚掌放下', '脚尖勾起'], idleT: 0.72 },
   band_ankle_dorsiflexion: { scene: 'band_dorsiflexion', prop: 'band', viewTag: '侧视示意', phases: ['脚尖回位', '抗阻勾脚'], idleT: 0.72 },
@@ -389,18 +396,20 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
 
   switch (scene) {
     case 'bench_flat':
+    case 'bench_close_grip':
     case 'bench_incline':
     case 'bench_decline': {
+      const closeGrip = scene === 'bench_close_grip';
       const shX = scene === 'bench_incline' ? 66 : 64;
       const shY = scene === 'bench_incline' ? 50 : scene === 'bench_decline' ? 72 : 64;
       const hipX = 110;
       const hipY = scene === 'bench_incline' ? 72 : scene === 'bench_decline' ? 58 : 67;
       const headX = scene === 'bench_incline' ? 54 : 45;
       const headY = scene === 'bench_incline' ? 37 : scene === 'bench_decline' ? 78 : 62;
-      const barX = lerp(shX + 6, shX + 1, t);
+      const barX = lerp(shX + (closeGrip ? 10 : 6), shX + (closeGrip ? 5 : 1), t);
       const barY = lerp(shY - 12, shY - 40, t);
-      const elbX = lerp(shX - 7, shX + 1, t);
-      const elbY = lerp(shY + 12, shY - 20, t);
+      const elbX = lerp(shX + (closeGrip ? 10 : -7), shX + (closeGrip ? 4 : 1), t);
+      const elbY = lerp(shY + (closeGrip ? 10 : 12), shY - 20, t);
       return [
         floor(),
         scene === 'bench_incline'
@@ -415,24 +424,28 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
         limb(hipX, hipY, 134, 70, 8.5),
         limb(134, 70, 138, 95, 7.5),
         limb(shX, shY, hipX, hipY, 11),
-        glow(shX + 7, shY - 1, lerp(4.5, 6.8, t), t),
+        ...(closeGrip ? [] : [glow(shX + 7, shY - 1, lerp(4.5, 6.8, t), t)]),
         head(headX, headY, 8),
         limb(shX, shY, elbX, elbY, 7),
+        ...(closeGrip ? [glow((shX + elbX) / 2 + 2, (shY + elbY) / 2 + 2, lerp(4.4, 6.8, t), t)] : []),
         limb(elbX, elbY, barX, barY, 6.5),
         ...propWeight(prop, barX, barY),
       ];
     }
 
     case 'push_up':
+    case 'push_up_close_grip':
     case 'push_up_elevated':
     case 'push_up_scapular': {
       const elevated = scene === 'push_up_elevated';
       const scap = scene === 'push_up_scapular';
+      const closeGrip = scene === 'push_up_close_grip';
       const footY = elevated ? 72 : 93;
       const shY = scap ? lerp(64, 55, t) : lerp(78, 54, t);
       const hipY = scap ? lerp(74, 70, t) : lerp(84, 67, t);
-      const elbX = scap ? 115 : lerp(103, 116, t);
+      const elbX = scap ? 115 : closeGrip ? lerp(98, 112, t) : lerp(103, 116, t);
       const elbY = scap ? lerp(79, 75, t) : lerp(82, 74, t);
+      const handX = closeGrip ? 112 : 118;
       return [
         floor(),
         ...(elevated ? [equipRect(22, 72, 26, 26, 3)] : []),
@@ -440,10 +453,11 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
         arrowPath('M 135 57 L 138 51 L 141 57 M 135 77 L 138 83 L 141 77'),
         limb(38, footY, 78, hipY, 8),
         limb(78, hipY, 116, shY, 10.5),
-        glow(scap ? 110 : 114, shY + 4, lerp(4.5, 6.8, t), t),
+        ...(closeGrip ? [] : [glow(scap ? 110 : 114, shY + 4, lerp(4.5, 6.8, t), t)]),
         head(131, shY - 6, 7.5),
         limb(116, shY, elbX, elbY, 6.8),
-        limb(elbX, elbY, 118, 94, 6.2),
+        ...(closeGrip ? [glow((116 + elbX) / 2 - 2, (shY + elbY) / 2, lerp(4.4, 6.8, t), t)] : []),
+        limb(elbX, elbY, handX, 94, 6.2),
       ];
     }
 
@@ -588,9 +602,9 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
         arrowPath('M 133 57 L 136 51 L 139 57'),
         limb(52, 94, 78, hipY, 8),
         limb(78, hipY, shX, shY, 10),
-        glow(shX, shY + 2, lerp(4.5, 6.6, t), t),
         head(shX + 10, shY + 12, 7.2),
         limb(shX, shY, 108, 94, 6.8),
+        glow(shX - 2, shY - 4, lerp(4.8, 7.2, t), t),
       ];
     }
 
@@ -739,15 +753,18 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
     }
 
     case 'pull_up':
+    case 'chin_up':
     case 'scapular_pull_up':
     case 'dead_hang': {
       const isScap = scene === 'scapular_pull_up';
       const isHang = scene === 'dead_hang';
+      const isChin = scene === 'chin_up';
       const lift = isHang ? lerp(0, 2, t) : isScap ? lerp(0, 7, t) : lerp(0, 24, t);
       const shY = 48 - lift;
       const hipY = 74 - lift;
-      const elbY = isHang || isScap ? 31 - lift * 0.5 : lerp(32, 46, t);
-      const elbXOff = isHang || isScap ? 18 : lerp(18, 28, t);
+      const gripHalf = isChin ? 13 : 20;
+      const elbY = isHang || isScap ? 31 - lift * 0.5 : isChin ? lerp(32, 49, t) : lerp(32, 46, t);
+      const elbXOff = isHang || isScap ? 18 : isChin ? lerp(15, 20, t) : lerp(18, 28, t);
       return [
         line(38, 14, 138, 14, 'equip', 3.2),
         ...(isHang ? [] : [line(140, 48, 140, 22, 'arrow', 1.6), arrowPath('M 137 27 L 140 21 L 143 27')]),
@@ -756,11 +773,18 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
         limb(88, shY, 88, hipY, 13),
         ...(isHang
           ? [glow(68, 16, lerp(3.5, 5.5, t), t), glow(108, 16, lerp(3.5, 5.5, t), t)]
-          : [glow(76, shY + 10, lerp(4.2, 6.6, t), t), glow(100, shY + 10, lerp(4.2, 6.6, t), t)]),
+          : isChin
+            ? [
+                glow(76, shY + 10, lerp(3.8, 5.8, t), t),
+                glow(100, shY + 10, lerp(3.8, 5.8, t), t),
+                glow(88 - elbXOff + 2, (shY + elbY) / 2, lerp(3.8, 6.2, t), t),
+                glow(88 + elbXOff - 2, (shY + elbY) / 2, lerp(3.8, 6.2, t), t),
+              ]
+            : [glow(76, shY + 10, lerp(4.2, 6.6, t), t), glow(100, shY + 10, lerp(4.2, 6.6, t), t)]),
         limb(74, shY, 88 - elbXOff, elbY, 6.5),
-        limb(88 - elbXOff, elbY, 68, 15, 6),
+        limb(88 - elbXOff, elbY, 88 - gripHalf, 15, 6),
         limb(102, shY, 88 + elbXOff, elbY, 6.5),
-        limb(88 + elbXOff, elbY, 108, 15, 6),
+        limb(88 + elbXOff, elbY, 88 + gripHalf, 15, 6),
         head(88, shY - 12, 7.5),
       ];
     }
@@ -981,10 +1005,14 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
     }
 
     case 'standing_curl':
+    case 'hammer_curl':
+    case 'reverse_curl':
     case 'incline_curl':
     case 'preacher_curl': {
       const isIncline = scene === 'incline_curl';
       const isPreacher = scene === 'preacher_curl';
+      const isHammer = scene === 'hammer_curl';
+      const isReverse = scene === 'reverse_curl';
       const shX = isIncline ? 76 : 82;
       const shY = isIncline ? 40 : 38;
       const elbX = isIncline ? 70 : isPreacher ? 104 : 84;
@@ -992,19 +1020,29 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
       const ang = lerp(1.2, -1.05, t);
       const hx = elbX + Math.cos(ang) * 24;
       const hy = elbY + Math.sin(ang) * 24;
+      const weightPrims = isHammer
+        ? [accentRect(hx - 3, hy - 7, 6, 14, 2.5)]
+        : isReverse
+          ? [accentRect(hx - 7, hy - 5, 14, 5, 2), handle(hx, hy, 2.6)]
+          : propWeight(prop, hx, hy);
       return [
         floor(),
         ...(isIncline ? [equipRect(54, 52, 46, 7, 3, { deg: 52, cx: 72, cy: 58 })] : []),
         ...(isPreacher ? [equipRect(88, 56, 30, 7, 3, { deg: -36, cx: 102, cy: 60 }), line(102, 64, 102, 98, 'equip', 2.4)] : []),
-        ...(prop === 'cable' || prop === 'band' ? [line(138, 92, hx, hy, 'cable', 1.8)] : []),
+        ...(prop === 'cable' ? [equipRect(142, 16, 8, 82, 3), line(142, 92, hx, hy, 'cable', 1.8)] : []),
+        ...(prop === 'band' ? [line(82, 96, hx, hy, 'cable', 2.2)] : []),
         arrowPath(`M ${(elbX + 16).toFixed(0)} ${(elbY + 18).toFixed(0)} A 24 24 0 0 0 ${(elbX + 16).toFixed(0)} ${(elbY - 18).toFixed(0)}`),
         limb(isIncline ? 92 : 80, 68, isIncline ? 116 : 82, 95, 8),
         limb(shX, shY, isIncline ? 92 : 80, 68, 10.5),
         head(shX - (isIncline ? 4 : 0), shY - 13, 7.5),
         limb(shX, shY, elbX, elbY, 7),
-        glow((shX + elbX) / 2 + 2, (shY + elbY) / 2, lerp(4, 6.6, t), t),
+        ...(isReverse
+          ? [glow((elbX + hx) / 2, (elbY + hy) / 2 - 2, lerp(4.2, 6.8, t), t)]
+          : isHammer
+            ? [glow(elbX - 1, elbY - 6, lerp(4.2, 6.6, t), t), glow((elbX + hx) / 2, (elbY + hy) / 2, lerp(3.4, 5.4, t), t)]
+            : [glow((shX + elbX) / 2 + 2, (shY + elbY) / 2, lerp(4, 6.6, t), t)]),
         limb(elbX, elbY, hx, hy, 6.4),
-        ...propWeight(prop, hx, hy),
+        ...weightPrims,
       ];
     }
 
@@ -1013,10 +1051,10 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
       const ang = lerp(-2.75, -1.62, t);
       const hx = elbX + Math.cos(ang) * 26;
       const hy = elbY - Math.sin(ang) * 26;
+      const isBand = prop === 'band';
       return [
         floor(),
-        equipRect(22, 14, 8, 84, 3),
-        line(30, 18, hx, hy, 'cable', 1.8),
+        ...(isBand ? [line(26, 12, 54, 12, 'equip', 3), line(40, 12, hx, hy, 'cable', 2.2)] : [equipRect(22, 14, 8, 84, 3), line(30, 18, hx, hy, 'cable', 1.8)]),
         arrowPath('M 64 46 A 26 26 0 0 0 88 80'),
         limb(100, 68, 102, 95, 8),
         limb(98, 36, 100, 68, 10.5),
@@ -1070,6 +1108,7 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
     }
 
     case 'wrist_curl':
+    case 'wrist_extension':
     case 'wrist_roller': {
       const isRoller = scene === 'wrist_roller';
       if (isRoller) {
@@ -1087,6 +1126,7 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
           plate(112, dropY, 7.5),
         ];
       }
+      const isExt = scene === 'wrist_extension';
       const wristX = 108, wristY = 62;
       const hy = lerp(74, 48, t);
       return [
@@ -1094,11 +1134,12 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
         equipRect(52, 66, 56, 8, 3),
         line(64, 74, 64, 98, 'equip', 2.2),
         line(98, 74, 98, 98, 'equip', 2.2),
-        arrowPath('M 134 74 A 22 22 0 0 0 134 48'),
+        ...(isExt && prop === 'band' ? [line(126, 98, 126, hy, 'cable', 2)] : []),
+        arrowPath(isExt ? 'M 134 72 A 22 22 0 0 0 132 44' : 'M 134 74 A 22 22 0 0 0 134 48'),
         limb(58, 60, wristX, wristY, 8.5),
-        glow(88, 60, lerp(4.2, 6.8, t), t),
+        glow(88, isExt ? 55 : 65, lerp(4.2, 6.8, t), t),
         limb(wristX, wristY, 126, hy, 5.5),
-        ...propWeight(prop, 126, hy),
+        ...(isExt ? [accentRect(120, hy + 2, 12, 5, 2)] : propWeight(prop, 126, hy)),
       ];
     }
 
@@ -1475,8 +1516,10 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
     }
 
     case 'standing_calf_raise':
+    case 'single_leg_calf_raise':
     case 'bent_knee_calf_raise': {
       const bent = scene === 'bent_knee_calf_raise';
+      const single = scene === 'single_leg_calf_raise';
       const heelY = lerp(91, 78, t);
       const lift = lerp(0, 10, t);
       const kneeX = bent ? 102 : 88;
@@ -1485,6 +1528,12 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
         equipRect(72, 88, 32, 10, 3),
         line(124, 84, 124, 56, 'arrow', 1.6),
         arrowPath('M 121 61 L 124 55 L 127 61'),
+        ...(single
+          ? [
+              limb(86, 60 - lift, 74, 74 - lift, 7.5, 'muted'),
+              limb(74, 74 - lift, 62, 68 - lift, 6.5, 'muted'),
+            ]
+          : []),
         limb(86, 60 - lift, kneeX, 74 - lift, 8.5),
         limb(kneeX, 74 - lift, 88, heelY, 7.5),
         limb(88, heelY, 98, 88, 5.5),
@@ -1622,19 +1671,20 @@ export function buildPoseFrame(config: ExercisePoseConfig, rawT: number): PosePr
     }
 
     case 'cable_woodchop': {
-      const hx = lerp(124, 54, t);
-      const hy = lerp(24, 76, t);
+      const ang = lerp(-0.52, 2.22, t);
+      const hx = 88 + Math.cos(ang) * 34;
+      const hy = 46 + Math.sin(ang) * 26;
       return [
         floor(),
         equipRect(148, 12, 8, 86, 3),
         line(148, 18, hx, hy, 'cable', 1.8),
-        line(118, 22, 54, 72, 'arrow', 1.6),
+        arrowPath('M 120 30 A 38 34 0 0 1 62 72'),
         limb(80, 64, 74, 95, 7.5),
         limb(96, 64, 102, 95, 7.5),
         limb(88, 36, 88, 64, 13),
         glow(82, 52, lerp(4.5, 7, t), t),
-        limb(74, 40, hx, hy, 6.2),
-        limb(102, 40, hx, hy, 6.2),
+        limb(75, 42, hx, hy, 6.2),
+        limb(101, 42, hx, hy, 6.2),
         handle(hx, hy),
         head(88, 24, 7.5),
       ];

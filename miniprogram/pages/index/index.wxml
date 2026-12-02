@@ -9,8 +9,13 @@
           <text class="brand-sub">点肌肉查动作 · {{stats.simpleGroupCount}}大部位 / {{stats.detailedMuscleCount}}块肌</text>
         </view>
       </view>
-      <view class="theme-btn" bindtap="onToggleTheme">
-        <text>{{theme === 'dark' ? '☀ 浅色' : '☾ 深色'}}</text>
+      <view class="header-actions">
+        <view class="sources-mini-btn" bindtap="onJumpToSources">
+          <text>来源与免责</text>
+        </view>
+        <view class="theme-btn" bindtap="onToggleTheme">
+          <text>{{theme === 'dark' ? '☀ 浅色' : '☾ 深色'}}</text>
+        </view>
       </view>
     </view>
 
@@ -296,12 +301,17 @@
 
           <!-- Expanded Guidance Drawer -->
           <view class="ex-expanded" wx:if="{{item.expanded}}">
+            <view class="exp-line" wx:if="{{item.isIsometricPrimary && item.resistedLabelText}}">
+              <text class="exp-k">主攻等长抗阻（核心稳定）：</text>
+              <text class="exp-v exp-accent">{{item.resistedLabelText}}</text>
+            </view>
+
             <view class="exp-line" wx:if="{{item.jointLabelText}}">
-              <text class="exp-k">核心关节活动：</text>
+              <text class="exp-k">{{item.isIsometricPrimary ? '配合动态关节：' : '核心关节活动：'}}</text>
               <text class="exp-v">{{item.jointLabelText}}</text>
             </view>
 
-            <view class="exp-line" wx:if="{{item.resistedLabelText}}">
+            <view class="exp-line" wx:if="{{!item.isIsometricPrimary && item.resistedLabelText}}">
               <text class="exp-k">等长稳定（对抗）：</text>
               <text class="exp-v">{{item.resistedLabelText}}</text>
             </view>
@@ -428,12 +438,17 @@
           </view>
 
           <view class="ex-expanded" wx:if="{{item.expanded}}">
+            <view class="exp-line" wx:if="{{item.isIsometricPrimary && item.resistedLabelText}}">
+              <text class="exp-k">主攻等长抗阻（核心稳定）：</text>
+              <text class="exp-v exp-accent">{{item.resistedLabelText}}</text>
+            </view>
+
             <view class="exp-line" wx:if="{{item.jointLabelText}}">
-              <text class="exp-k">核心关节活动：</text>
+              <text class="exp-k">{{item.isIsometricPrimary ? '配合动态关节：' : '核心关节活动：'}}</text>
               <text class="exp-v">{{item.jointLabelText}}</text>
             </view>
 
-            <view class="exp-line" wx:if="{{item.resistedLabelText}}">
+            <view class="exp-line" wx:if="{{!item.isIsometricPrimary && item.resistedLabelText}}">
               <text class="exp-k">等长稳定（对抗）：</text>
               <text class="exp-v">{{item.resistedLabelText}}</text>
             </view>
@@ -582,13 +597,47 @@
     </view>
   </view>
 
-  <!-- Compliance & Stats Footer -->
-  <view class="footer-note">
-    <text class="footer-stats">
-      肌图志 Muscle Atlas · {{stats.simpleGroupCount}}大部位 · {{stats.detailedMuscleCount}}块细分肌 · {{stats.exerciseCount}}个动作 · {{stats.jointActionCount}}项关节活动 · {{stats.stretchCount}}个拉伸
-    </text>
-    <text class="footer-disclaimer">
-      科普声明：本小程序仅提供人体肌群解剖与常见力量训练动作科普查询，不构成医疗诊断、治疗或运动康复处方。训练中如感关节刺痛或异常不适，请立即停止并咨询专业医师。
-    </text>
+  <!-- Dedicated Data Sources & Disclaimer Module -->
+  <view id="sources-anchor" class="sources-card" wx:if="{{dataSourcesInfo}}">
+    <view class="sources-head">
+      <view class="sources-title-row">
+        <text class="sources-title">📚 {{dataSourcesInfo.moduleTitle}}</text>
+        <text class="sources-pill">公开溯源</text>
+      </view>
+      <text class="sources-intro">{{dataSourcesInfo.intro}}</text>
+    </view>
+
+    <view class="sources-list">
+      <view class="source-item" wx:for="{{dataSourcesInfo.sources}}" wx:key="id">
+        <view class="source-item-top">
+          <text class="source-badge">{{item.badge}}</text>
+          <text class="source-coverage">{{item.coverage}}</text>
+        </view>
+        <text class="source-item-title">{{item.title}}</text>
+        <text class="source-item-detail">{{item.detail}}</text>
+        <view class="source-url-row" wx:if="{{item.url}}">
+          <text class="source-url-text" user-select="true">{{item.url}}</text>
+          <view
+            class="source-copy-btn"
+            bindtap="onCopySourceUrl"
+            data-url="{{item.url}}"
+          >复制链接</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="disclaimer-box">
+      <text class="disclaimer-title">⚠ {{dataSourcesInfo.disclaimerTitle}}</text>
+      <view class="disclaimer-item" wx:for="{{dataSourcesInfo.disclaimers}}" wx:key="*this">
+        <text class="disclaimer-dot">•</text>
+        <text class="disclaimer-text">{{item}}</text>
+      </view>
+    </view>
+
+    <view class="sources-footer">
+      <text class="footer-stats">
+        肌图志 Muscle Atlas · {{stats.simpleGroupCount}}大部位 · {{stats.detailedMuscleCount}}块细分肌 · {{stats.exerciseCount}}个动作 · {{stats.jointActionCount}}项关节活动 · {{stats.stretchCount}}个拉伸
+      </text>
+    </view>
   </view>
 </view>

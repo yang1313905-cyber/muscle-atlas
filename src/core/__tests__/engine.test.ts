@@ -4,6 +4,7 @@ import { EXERCISES } from '../exerciseData';
 import {
   getAllJointActions,
   getCatalogStats,
+  getDataSourcesInfo,
   getDetailedMuscleById,
   getDetailedMuscles,
   getDetailedMusclesByGroup,
@@ -32,13 +33,13 @@ describe('catalog integrity and coverage', () => {
       detailedMuscleCount: 37,
       exerciseCount: EXERCISES.length,
       jointActionCount: 75,
-      stretchCount: 29,
+      stretchCount: 31,
     });
     expect(EXERCISES.length).toBeGreaterThanOrEqual(88);
     expect(EXERCISES.length).toBeLessThanOrEqual(105);
     expect(new Set(getAllJointActions().map(({ jointZh }) => jointZh)).size).toBe(16);
     expect(STRETCHES.filter(({ source }) => source === 'pdf_stretching_collection')).toHaveLength(16);
-    expect(STRETCHES.filter(({ source }) => source === 'supplemented_gap')).toHaveLength(13);
+    expect(STRETCHES.filter(({ source }) => source === 'supplemented_gap')).toHaveLength(15);
     expect(STRETCHES.find(({ id }) => id === 'wall_pec_stretch')?.dosage).toEqual({
       beginner: '3 组 × 20 秒',
       intermediate: '5 组 × 30 秒',
@@ -142,7 +143,7 @@ describe('muscle recommendation queries', () => {
     expect(shoulders.bestExercises.some(({ exercise }) => exercise.id === 'barbell_bench_press')).toBe(false);
   });
 
-  it('chooses group role and effectiveness independently from all matched muscle links', () => {
+  it('scores group effectiveness strictly from strongest matched role links while retaining all matched IDs', () => {
     const exercise = getExerciseById('incline_dumbbell_press')!;
     const initialMuscles = exercise.muscles;
     try {
@@ -152,7 +153,7 @@ describe('muscle recommendation queries', () => {
       const related = query.allRelatedExercises.find((row) => row.exercise.id === exercise.id);
       expect(related).toMatchObject({
         matchedRole: 'primary',
-        matchedEffectiveness: 100,
+        matchedEffectiveness: 98,
         matchedMuscleIds: ['pec_upper', 'pec_middle', 'pec_lower'],
       });
     } finally {
@@ -475,5 +476,43 @@ describe('anatomical and biomechanics guards', () => {
       const stretch = STRETCHES.find(({ id }) => id === stretchId)!;
       expect(stretch.secondaryMuscles).not.toContain('serratus_anterior');
     }
+  });
+
+  it('guards against cross-role score mismatch, missing stretches, typos, and incomplete pelvic/sources data', () => {
+    // 1. Every one of the 37 detailed muscles must have at least 1 stretch
+    for (const m of getDetailedMuscles()) {
+      expect(queryMuscle({ mode: 'detailed', id: m.id }).stretches.length, `${m.id} missing stretch`).toBeGreaterThan(0);
+    }
+
+    // 2. Simple-group matchedEffectiveness must equal max score within the matchedRole subset only
+    for (const g of getSimpleGroups()) {
+      const childSet = new Set(g.childMuscles);
+      for (const item of queryMuscle({ mode: 'simple', id: g.id }).allRelatedExercises) {
+        const sameRoleScores = item.exercise.muscles
+          .filter((m) => childSet.has(m.muscleId) && m.role === item.matchedRole)
+          .map((m) => m.effectiveness);
+        expect(item.matchedEffectiveness, `${g.id}/${item.exercise.id}`).toBe(Math.max(...sameRoleScores));
+      }
+    }
+
+    // 3. Audited pelvic anterior & lateral tilt mappings
+    expect(jointMuscleIds('pelvic_anterior_tilt')).toEqual(
+      expect.arrayContaining(['hip_flexors', 'erector_spinae', 'rectus_femoris']),
+    );
+    expect(jointMuscleIds('pelvic_lateral_tilt')).toEqual(
+      expect.arrayContaining(['latissimus_dorsi', 'gluteus_medius', 'obliques']),
+    );
+
+    // 4. Zero regressions of previously audited copy typos
+    for (const ex of EXERCISES) {
+      const text = `${ex.whyEffective} ${ex.pitfall} ${ex.cues.join(' ')}`;
+      expect(text, `${ex.id} typo 重组`).not.toContain('重组');
+      expect(text, `${ex.id} typo 股肌`).not.toMatch(/(?<!四头)股肌/);
+    }
+
+    // 5. Data sources & disclaimer catalog completeness
+    const sourcesInfo = getDataSourcesInfo();
+    expect(sourcesInfo.sources.length).toBeGreaterThanOrEqual(4);
+    expect(sourcesInfo.disclaimers.length).toBeGreaterThanOrEqual(3);
   });
 });
